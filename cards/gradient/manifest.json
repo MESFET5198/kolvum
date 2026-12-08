@@ -1,0 +1,109 @@
+{
+  "format": "lumina-box-gradient-card",
+  "version": 2,
+  "substrate": "chosen when printing: print once on white and once on black",
+  "layer_height_mm": 0.04,
+  "base_mm": 1.0,
+  "card_mm": [
+    86,
+    86,
+    2.0
+  ],
+  "patch_mm": 26,
+  "pitch_mm": 27,
+  "locating_pins_x_mm": 13.5,
+  "measure_order": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "P8",
+    "P9"
+  ],
+  "patches": [
+    {
+      "id": "P1",
+      "layers": 0,
+      "thickness_mm": 0.0,
+      "centre_mm": [
+        16.0,
+        16.0
+      ]
+    },
+    {
+      "id": "P2",
+      "layers": 1,
+      "thickness_mm": 0.04,
+      "centre_mm": [
+        43.0,
+        16.0
+      ]
+    },
+    {
+      "id": "P3",
+      "layers": 2,
+      "thickness_mm": 0.08,
+      "centre_mm": [
+        70.0,
+        16.0
+      ]
+    },
+    {
+      "id": "P4",
+      "layers": 3,
+      "thickness_mm": 0.12,
+      "centre_mm": [
+        16.0,
+        43.0
+      ]
+    },
+    {
+      "id": "P5",
+      "layers": 4,
+      "thickness_mm": 0.16,
+      "centre_mm": [
+        43.0,
+        43.0
+      ]
+    },
+    {
+      "id": "P6",
+      "layers": 6,
+      "thickness_mm": 0.24,
+      "centre_mm": [
+        70.0,
+        43.0
+      ]
+    },
+    {
+      "id": "P7",
+      "layers": 8,
+      "thickness_mm": 0.32,
+      "centre_mm": [
+        16.0,
+        70.0
+      ]
+    },
+    {
+      "id": "P8",
+      "layers": 12,
+      "thickness_mm": 0.48,
+      "centre_mm": [
+        43.0,
+        70.0
+      ]
+    },
+    {
+      "id": "P9",
+      "layers": 25,
+      "thickness_mm": 1.0,
+      "centre_mm": [
+        70.0,
+        70.0
+      ]
+    }
+  ]
+}

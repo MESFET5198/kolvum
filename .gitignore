@@ -1,0 +1,10 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+node_modules/
+# measurement core (distributed separately, see webui/core/README.md)
+webui/core/*.js
+webui/core/*.json
+# plugin build output
+lumina-plugin/ui/
+lumina-plugin/*.lumina-workshop

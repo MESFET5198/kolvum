@@ -1,0 +1,111 @@
+{
+  "format": "lumina-box-gradient-strip",
+  "version": 3,
+  "variant": "strip-0.04",
+  "substrate": "chosen when printing: print once on white and once on black",
+  "layer_height_mm": 0.04,
+  "base_mm": 2.0,
+  "card_mm": [
+    230,
+    30,
+    3.0
+  ],
+  "patch_mm": 22,
+  "pitch_mm": 22,
+  "detent": "V notch on both edges at every patch centre",
+  "white_reference": "P1 of the white-substrate strip, measured in the track",
+  "measure_order": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "P8",
+    "P9"
+  ],
+  "patches": [
+    {
+      "id": "P1",
+      "layers": 0,
+      "thickness_mm": 0.0,
+      "centre_mm": [
+        27.0,
+        0.0
+      ]
+    },
+    {
+      "id": "P2",
+      "layers": 1,
+      "thickness_mm": 0.04,
+      "centre_mm": [
+        49.0,
+        0.0
+      ]
+    },
+    {
+      "id": "P3",
+      "layers": 2,
+      "thickness_mm": 0.08,
+      "centre_mm": [
+        71.0,
+        0.0
+      ]
+    },
+    {
+      "id": "P4",
+      "layers": 3,
+      "thickness_mm": 0.12,
+      "centre_mm": [
+        93.0,
+        0.0
+      ]
+    },
+    {
+      "id": "P5",
+      "layers": 4,
+      "thickness_mm": 0.16,
+      "centre_mm": [
+        115.0,
+        0.0
+      ]
+    },
+    {
+      "id": "P6",
+      "layers": 6,
+      "thickness_mm": 0.24,
+      "centre_mm": [
+        137.0,
+        0.0
+      ]
+    },
+    {
+      "id": "P7",
+      "layers": 8,
+      "thickness_mm": 0.32,
+      "centre_mm": [
+        159.0,
+        0.0
+      ]
+    },
+    {
+      "id": "P8",
+      "layers": 12,
+      "thickness_mm": 0.48,
+      "centre_mm": [
+        181.0,
+        0.0
+      ]
+    },
+    {
+      "id": "P9",
+      "layers": 25,
+      "thickness_mm": 1.0,
+      "centre_mm": [
+        203.0,
+        0.0
+      ]
+    }
+  ]
+}
