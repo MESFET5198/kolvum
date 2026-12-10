@@ -2,135 +2,78 @@
 
 **[English](#english) | [中文](#中文)**
 
-All results below come from our own tests with a probe prototype, specific filaments and one printer. They show
-what the method can do, not a guarantee for every filament or printer.
+Our own tests: one probe prototype, specific filaments, one printer. They show what the method can do, not a
+guarantee for every setup. Swatch colours on screen are approximate.
 
 ---
 
 ## English
 
-### 1. Colour accuracy on a reference card
-A 24-patch colour card measured with the probe. Top half of each patch: the card's reference value. Bottom half:
-the probe reading. Each patch was computed without using that patch for calibration (leave-one-out), which is
-closer to real use.
-
+### 1. Accurate on a reference card
 ![24-patch colour card: reference vs probe](images/cc24-probe-vs-reference.png)
+Top: card reference. Bottom: probe. Mean ΔE2000 **1.52**; 17 of 24 patches within 2. Re-seating the probe four
+times on the same patch changes the reading by at most **0.3**.
 
-Mean ΔE2000 1.52; 17 of 24 patches within 2.0 (a difference most people cannot see side by side). The largest
-error is the saturated cyan patch (4.4).
+### 2. Probe data predicts real prints
+![Computed from the printed layers vs the real print](images/straw-hat-model-vs-print.png)
+Colours computed from each print's actual layers with probe data match the real prints to a mean ΔE2000 of
+**3.4**, for the photo-calibrated print too. Prints: see the [README](../README.md#probe-vs-photo-calibration).
 
-### 2. Repeatability
-Lifting the probe and seating it again on the same patch, four times: readings agree within 0.3 ΔE2000. Room
-light does not reach the sensor, so readings do not depend on where you measure.
+### 3. One strip per filament is enough
+![0.04 mm data predicts 0.08 mm layers](images/layer-height.png)
+Data from the 0.04 mm strip predicts 0.08 mm layers as well as the 0.08 mm strip does.
 
-### 3. Probe vs photo calibration
-See the [README](../README.md#probe-vs-photo-calibration): same image, printer and filaments; only the material
-data differs. The probe data predicts the colour of both prints, including the photo-calibrated one, to a mean
-ΔE2000 of 3.4.
+### 4. Fluorescent filaments (experimental)
+![Fluorescent yellow filaments](images/yellow-fluorescence.png)
+Some yellows emit up to 40–60 % of what they seem to reflect. The control PLA emits almost nothing.
 
-### 4. Which strip to print
-Parameters measured on the 0.04 mm strip predict the 0.08 mm strip of the same filament as well as the 0.08 mm
-strip's own parameters do (within 0.5 ΔE2000, tested on blue and magenta PLA). One strip per filament is enough:
-the 0.04 mm strip for most filaments, the 0.08 mm strip for very translucent ones.
+![Magenta with and without emission](images/magenta-fluorescence.png)
+Separating the emission brings thin magenta from ΔE2000 2.79 to **1.27**. Not used by the standard Lumina export yet.
 
-### 5. Fluorescent filaments (experimental)
-Many yellow and magenta filaments do not only reflect light, they also absorb some and emit it again at another
-colour. They look brighter, but layer-stacking software assumes a filament only reflects, so their parameters
-come out wrong.
+### Limitations: accurate data is not everything
 
-![Fluorescent yellow filaments: as read vs emission removed](images/yellow-fluorescence.png)
+**Your filaments decide the colours you can get.**
+![Gamut limit: original, previews and prints](images/gamut-rose.jpg)
+Yellow, magenta, blue and white cannot make a dark green-black. With probe data the preview shows that honestly
+before you print, so you can change filaments instead of wasting a print.
 
-- In two yellow PETG filaments, 40–60 % of the reading in the strongest band is light the filament emits
-  itself. One of them, two layers on white, reads 30 % brighter than a perfect white surface, which reflection
-  alone cannot do.
-- A yellow PLA used as a control shows almost none.
-- With the experimental emission correction, thin magenta layers on white are predicted with a mean ΔE2000 of
-  1.27 instead of 2.79.
+**Saturated blue and red are the hardest.**
+![Saturated blue and red: real vs predicted](images/blue-red-limits.png)
+Layer stacking works per RGB channel and cannot reach very saturated blues; red prints slightly more vivid than
+predicted. Expect the largest errors here.
 
-Fluorescence measurement and correction are experimental. The standard Lumina export does not use them yet.
+**Judge the print, not the preview.**
+![Slicer preview vs computed vs real print](images/preview-vs-print.png)
+The slicer preview is drawn brighter than what gets printed.
 
----
-
-### Limitations
-Accurate filament data is necessary for a good colour print, but it is not enough on its own.
-
-- **Your filament set decides which colours are possible.** Yellow, magenta or red, blue and white cannot make
-  a deep green-black, whatever the data. The benefit of accurate data is that the preview shows this honestly
-  before you print, so you can change filaments instead of wasting a print.
-- **Saturated blues and reds are hard for the stacking model.** Layer-stacking software models each colour
-  channel separately, which cannot represent very saturated blues exactly. In our tests, deep blue areas stayed
-  about 10 ΔE2000 off in every print, and red printed slightly more saturated than predicted. Expect the
-  largest errors there.
-- **Judge the print, not the preview.** The slicer preview is drawn brighter than the layer stacks it plans
-  (whites lifted for display). Compare prints against the real result, or against the model of the actual
-  stacks, not against how the preview looks on screen.
-- **The printer matters.** Layer height, flow, first-layer thickness and the base colour all change the result.
-  Print the strips on the same printer with the same settings you print with.
-- **The filament matters.** Different batches of the "same" colour, and moist or faded filament, can differ.
-  Measure each spool, or at least each batch.
-- **Light matters.** Colours are computed for daylight (D65). Under warm indoor light a print looks different,
-  like any coloured object.
-- **Screens are approximate.** Colour swatches in these documents are shown on your screen, which is not
-  calibrated to the print.
-- **Fluorescent filaments** depend on the light they are seen in, and their correction is experimental.
+**Also matters:** printer settings (layer height, flow, first layer; print the strips the way you print),
+filament batch and moisture (measure each spool), viewing light (colours are computed for daylight, D65), and
+fluorescent filaments, which change with the light they are seen in.
 
 ### Disclaimer
 Kolvum is an independent project, not affiliated with or endorsed by Lumina Layer Studio, Snapmaker, Spoolman
-or Klipper. Product and brand names belong to their owners. Test results are from our own tests and yours may
-differ. The software is provided as is, without warranty (see [LICENSE](../LICENSE)).
+or Klipper. Names belong to their owners. Results are from our own tests and yours may differ. The software is
+provided as is, without warranty ([LICENSE](../LICENSE)).
 
 ---
 
 ## 中文
 
-以下结果都来自我们自己的测试：一台探头样机、特定的几种耗材和一台打印机。它们说明这个方法能做到什么，
-不保证对每种耗材、每台打印机都一样。
+以下来自我们自己的测试：一台探头样机、特定耗材、一台打印机。它们说明方法能做到什么，不保证所有条件下都一样。
+屏幕上的色块颜色仅供参考。图见上方英文部分，编号相同。
 
-### 1. 标准色卡上的颜色准确度
-用探头测 24 色标准色卡（图见上方英文部分）。每格上半是色卡标准值，下半是探头读数。每个色块都在不使用它自己
-做校准的情况下计算（留一法），更接近真实使用。
+1. **标准色卡准确：** 24 色卡平均 ΔE2000 **1.52**，17 格在 2 以内；同一格重放探头测 4 次，差不超过 **0.3**。
+2. **探头数据能预测实物：** 按两块板实际的叠层用探头数据计算颜色，与实物平均差 **3.4**，拍照校准那块也一样。
+3. **每种耗材打一条梯度条就够：** 0.04 mm 梯度条的数据预测 0.08 mm 层，和 0.08 mm 自己的数据一样准。
+4. **荧光耗材（实验性）：** 有的黄色耗材，看起来的“反射”里有四到六成是自己发出的光；对照 PLA 几乎没有。
+   把荧光分开后，薄层品红从 2.79 降到 **1.27**。标准 Lumina 导出暂未使用。
 
-平均 ΔE2000 1.52，24 格中 17 格在 2.0 以内（并排放着大多数人也分辨不出）。误差最大的是高饱和青色（4.4）。
-
-### 2. 重复性
-同一色块把探头拿起再放好，连测 4 次，读数差在 0.3 ΔE2000 以内。环境光进不到传感器，在哪里测都一样。
-
-### 3. 探头校准与拍照校准对比
-见 [README](../README.md#探头校准与拍照校准对比)。同一张图、同一台打印机、同样的耗材，只有材料数据不同。
-探头数据能把两块板（包括拍照校准那块）的颜色预测到平均 ΔE2000 3.4。
-
-### 4. 打印哪种梯度条
-在 0.04 mm 梯度条上测得的参数，预测同一耗材 0.08 mm 梯度条的效果，和 0.08 mm 自己的参数一样好
-（差距在 0.5 ΔE2000 以内，在蓝色和品红 PLA 上验证）。每种耗材打一条就够：大多数耗材用 0.04 mm，
-特别透的耗材用 0.08 mm。
-
-### 5. 荧光耗材（实验性）
-很多黄色、品红耗材不只是反射光，还会吸收一部分光再以别的颜色发出来。它们看起来更亮，但叠色软件默认耗材只反射、
-不发光，所以参数会算错（图见上方英文部分）。
-
-- 两卷黄色 PETG 在最强的波段，读数里有四到六成是耗材自己发出的光。其中一卷两层打在白底上，读数比理想白色表面还亮
-  30%，单靠反射不可能做到。
-- 作为对照的黄色 PLA 几乎没有荧光。
-- 使用实验性的荧光修正后，白底上的薄层品红预测色差从平均 2.79 降到 1.27 ΔE2000。
-
-荧光测量和修正目前是实验功能，标准的 Lumina 导出还没有使用它。
-
-### 局限
-耗材数据准确是打好彩色作品的前提，但光有它还不够。
-
-- **耗材组合决定了能打出哪些颜色。** 黄、品红或红、蓝、白四色无论数据多准，都调不出深绿黑。数据准确的好处是：
-  预览会在打印前如实告诉你这一点，你可以换耗材，而不是白打一张。
-- **高饱和的蓝和红是叠色模型的难点。** 叠色软件按颜色通道分别计算，无法精确表示很饱和的蓝。我们的测试里，
-  深蓝区域在所有作品上都差约 10 ΔE2000，红色打出来比预测略艳。误差最大的通常就在这些地方。
-- **以实物为准，不以预览为准。** 切片预览为了显示效果，画得比它规划的叠层更亮（白色被提亮）。评价材料准不准，
-  要拿实物比，或者拿实际叠层的计算结果比，而不是拿屏幕上的预览比。
-- **打印机有影响。** 层高、流量、首层厚度和底色都会改变结果。梯度条请用平时打印的那台打印机、同样的参数打印。
-- **耗材有影响。** “同一种颜色”的不同批次、受潮或褪色的耗材都可能不同。最好每卷测一次，至少每个批次测一次。
-- **光线有影响。** 颜色按日光（D65）计算。暖色室内灯光下作品看起来会不一样，任何有颜色的物体都是如此。
-- **屏幕显示只是近似。** 文档里的色块显示在你的屏幕上，而屏幕没有按打印件校准。
-- **荧光耗材** 的颜色取决于观察时的光线，相关修正仍是实验功能。
+### 局限：数据准不等于一切
+- **耗材组合决定能打出的颜色。** 黄、品红、蓝、白调不出深绿黑。用探头数据，预览会在打印前如实显示这一点，可以先换耗材，不必白打。
+- **高饱和的蓝和红最难。** 叠色按 RGB 通道计算，到不了很饱和的蓝；红色打出来比预测略艳。
+- **以实物为准，不以预览为准。** 切片预览画得比实际打出来的亮。
+- **其他影响：** 打印参数（层高、流量、首层，梯度条要按平时的参数打）、耗材批次和受潮（每卷都测）、观察光线（颜色按日光 D65 计算），以及荧光耗材会随光线变化。
 
 ### 免责声明
-Kolvum 是独立项目，与 Lumina Layer Studio、Snapmaker、Spoolman、Klipper 没有隶属或背书关系。
-产品和品牌名称归各自所有者。测试结果来自我们自己的测试，你的结果可能不同。软件按原样提供，不附带任何担保
-（见 [LICENSE](../LICENSE)）。
+Kolvum 是独立项目，与 Lumina Layer Studio、Snapmaker、Spoolman、Klipper 无隶属或背书关系，名称归各自所有者。
+结果来自我们自己的测试，你的结果可能不同。软件按原样提供，不附带担保（[LICENSE](../LICENSE)）。
