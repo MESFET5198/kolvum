@@ -1,15 +1,16 @@
 # Kolvum Probe
 
-Lumina Studio Creative Workshop module for connecting to the Kolvum S1 optical filament probe over USB or LAN HTTP, calibrating, measuring gradient strips, fitting E/k & fluorescence, and importing Stage-A material archives directly into Lumina.
+Lumina Studio Creative Workshop module for the Kolvum S1 filament probe: connect over USB or Wi-Fi, calibrate,
+measure gradient strips and import the measured materials straight into Lumina's material library
+(under `Kolvum/`).
 
-- Upgrading from an earlier build: uninstall the old `filamentscope.probe` plugin in Lumina first (otherwise both plugins will be listed).
-- New exports land under `Kolvum/` in Lumina's material library; earlier exports remain under `FilamentScope/` (and `Lumina-Box/`).
+Install it from the Workshop, or download the `.lumina-workshop` package from the
+[releases](https://github.com/MESFET5198/kolvum-probe-workshop/releases).
 
 ## Requirements
 
 - Desktop Lumina Studio (the browser build runs official modules only) with Workshop API ≥ 1.2.0.
 - The host must grant the `material.import` permission.
-  A host without it cannot install the module. Tested on a Lumina build with that permission; import worked.
 - **Wi-Fi:** the probe and the PC on the same network; enter the probe's address (IP or
   `kolvum-xxxx.local`) in the header.
 - **USB:** plug the probe into the PC that runs Lumina, choose USB and its port (Espressif ports are listed first).
@@ -19,7 +20,8 @@ Lumina Studio Creative Workshop module for connecting to the Kolvum S1 optical f
 
 ## Colour model
 
-The plugin loads `/reconstruction.js` and `/fit.js` from the connected probe at runtime (over USB or Wi-Fi) and refreshes them whenever the probe reports a different reconstruction version, so fits always match the probe's WebUI without bundling the proprietary measurement core in this repository.
+The plugin uses the colour model of the connected probe (loaded over USB or Wi-Fi when it connects), so its
+results always match the probe's own WebUI. Connect a probe before measuring.
 
 ## Tests
 
@@ -27,10 +29,10 @@ The plugin loads `/reconstruction.js` and `/fit.js` from the connected probe at 
 
 ## Build
 
-`python build_plugin.py` regenerates `ui/index.html` from `webui/` (without proprietary core files) and packs
-`kolvum-probe-1.0.0.lumina-workshop`. Rebuild after any WebUI change.
+`python build_plugin.py` regenerates `ui/index.html` from `webui/` and packs the `.lumina-workshop` package.
+Rebuild after any WebUI change.
 
 ## License
 
-The module's own code is MIT (`LICENSE`). The bundled Workshop SDK (`backend/lumina_workshop_backend/`) is
-GPL-3.0-or-later, so the packaged `.lumina-workshop` as a whole is distributed under the GPL.
+GPL-3.0-or-later (`LICENSE`), the same licence as the bundled Workshop SDK
+(`backend/lumina_workshop_backend/`).

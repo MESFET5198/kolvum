@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WEB = process.env.WEBUI_DIR || path.join(ROOT, 'webui');
-// The measurement core (fit.js, reconstruction.*) is distributed separately; see webui/core/README.md.
+// Colour model files served by the probe (fit.js, reconstruction.*); see webui/core/README.md.
 const CORE = process.env.KOLVUM_CORE_DIR || path.join(WEB, 'core');
 const MANIFEST = JSON.parse(fs.readFileSync(path.join(ROOT, 'cards/gradient/manifest.json'), 'utf8'));
 const PORT = +process.argv[2] || 8765;

@@ -42,7 +42,7 @@ A reference client is `lumina-plugin/backend/main.py` (pyserial).
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/api/status` | State, firmware, board, white-reference age, LED temperature, supply voltage, Wi-Fi |
-| GET | `/reconstruction.json` | This unit's colour calibration in use (`version`, matrix). Clients must use the device's copy |
+| GET | `/reconstruction.json` | This unit's colour calibration (`version` and data). Clients should use the device's copy |
 | POST | `/api/settings` | Device settings |
 | POST | `/api/display` | Screen on/off |
 | POST | `/api/ota` | Firmware update (binary body) |

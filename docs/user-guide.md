@@ -15,4 +15,4 @@ one on a black substrate, printed **in the same job** (files: `cards/strip/`).
    Spoolman or your printer (*Integrations*).
 
 Try the WebUI without hardware: `node tools/webui_mock.mjs`, then `http://localhost:8765/`
-(needs the measurement core, see `webui/core/README.md`).
+(see `webui/core/README.md`).
