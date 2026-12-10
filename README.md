@@ -2,6 +2,8 @@
 
 **[English](#english) | [中文](#中文)**
 
+**爱发电 / Support:** [给每一卷耗材建一份“光学档案”｜Kolvum Box 首批支持计划](https://ifdian.net/a/KolvumBox)
+
 ![Original image, probe-calibrated print and photo-calibrated print](docs/images/straw-hat-comparison.jpg)
 
 ---
