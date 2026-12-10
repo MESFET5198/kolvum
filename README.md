@@ -23,7 +23,11 @@ see exactly what the probe writes to your printer and to Spoolman.
 | [Spoolman](https://github.com/Donkie/Spoolman) | Writes the filament colour and optical profile (extra fields) and matches spools by RFID |
 | Klipper / Moonraker (Snapmaker U1) | Reads the filament channels and stores optical profiles in the Moonraker database |
 
-Planned: reflectance spectra, TD (transmission distance), fluorescent and glow-in-the-dark filaments.
+![The probe's web interface](docs/images/webui-library.png)
+No app to install: open the probe's page on a phone or computer. It walks you through each patch and sends the
+result to Lumina, the printer or Spoolman.
+
+In testing: fluorescent filaments (coming soon).
 
 ### Probe vs photo calibration
 Same image, printer, filaments (yellow, red, blue, white PLA) and 0.08 mm layers. Only the material data differs.
@@ -33,14 +37,19 @@ Both prints shot in RAW with a colour card and corrected the same way.
 Photo data: red-brown hair with orange strands, green-tinted sea and railings. Probe data: dark brown hair like
 the original. Both slicer previews looked almost the same.
 
+![Same filaments, two sets of material data](docs/images/two-parameter-sets.png)
+Three images printed so far; the photo data pushed all three red and warm.
+
 ![Computed from the printed layers vs the real print](docs/images/straw-hat-model-vs-print.png)
 Colours computed from each print's real layers (from the G-code) with probe data match **both** prints to a mean
-ΔE2000 of 3.4. The probe data describes the filaments as they really are.
+ΔE2000 of 3.4 (4.5 / 4.8 on the orange-hair image). The probe data describes the filaments as they really are.
 
 ### Test results and limitations
 ![Gamut limit: original, previews and prints](docs/images/gamut-rose.jpg)
-Accurate data shows honestly what your filaments can and cannot print. More results (colour card,
-repeatability, fluorescent filaments) and the limits of the method, mostly as pictures:
+Accurate data shows honestly what your filaments can and cannot print.
+
+![Same card measured again after 10 hours and 2 days](docs/images/repeatability.png)
+More results (repeatability, layer height, fluorescent filaments) and the limits of the method, mostly as pictures:
 **[docs/findings.md](docs/findings.md)**.
 
 ### Contents
@@ -88,17 +97,28 @@ Kolvum 是一个面向 3D 打印耗材的光学测量平台。探头在自带的
 | [Spoolman](https://github.com/Donkie/Spoolman) | 写入耗材颜色和光学参数（extra 字段），按 RFID 匹配料盘 |
 | Klipper / Moonraker（Snapmaker U1） | 读取料盘通道，把光学参数写进 Moonraker 数据库 |
 
-计划中：反射光谱、TD 透光度、荧光与夜光耗材的测量。
+![探头网页界面](docs/images/webui-library.png)
+不用装软件，手机或电脑打开探头的网页就能用。网页一步一步告诉你测哪一格，测完发送到 Lumina、打印机或 Spoolman。
+
+测试中：荧光耗材（近期完成）。
 
 ### 探头校准与拍照校准对比
-同一张图、同一台打印机、同样的耗材（黄、红、蓝、白 PLA）和 0.08 mm 层高，只有材料数据不同。两块成品都用 RAW 加色卡拍摄、同样校色（图见上方英文部分）。
+同一张图、同一台打印机、同样的耗材（黄、红、蓝、白 PLA）和 0.08 mm 层高，只有材料数据不同。两块成品都用 RAW 加色卡拍摄、同样校色。
 
+![头发特写：原图、探头、拍照](docs/images/straw-hat-hair.jpg)
+![两套参数打出来的颜色](docs/images/two-parameter-sets.png)
+
+- 目前打了三张图，拍照数据三次都往红、往暖的方向偏。
 - 拍照数据：头发偏红棕、夹着橙色发丝，海面和栏杆发绿。探头数据：头发是原图的深棕色。两版切片预览几乎一样。
-- 按 G-code 里的实际叠层用探头数据计算颜色，与**两块**实物的平均差都是 ΔE2000 3.4。探头数据如实描述了这些耗材。
+- 按 G-code 里的实际叠层用探头数据计算颜色，与**两块**实物的平均差都是 ΔE2000 3.4（橙发女孩那张是 4.5 / 4.8）。探头数据如实描述了这些耗材。
 
 ### 测试结果与局限
-数据准确，预览就能如实告诉你这组耗材打得出什么、打不出什么（上方玫瑰图）。更多结果（标准色卡、重复性、荧光耗材）
-和方法的局限，大部分用图说明：**[docs/findings.md](docs/findings.md#中文)**。
+![按实际叠层计算 vs 实物](docs/images/straw-hat-model-vs-print.png)
+![色域限制：原图、预览和成品](docs/images/gamut-rose.jpg)
+数据准确，预览就能如实告诉你这组耗材打得出什么、打不出什么。
+
+![同一张卡隔 10 小时、隔两天重测](docs/images/repeatability.png)
+更多结果（重复性、层高、荧光耗材）和方法的局限，大部分用图说明：**[docs/findings.md](docs/findings.md#中文)**。
 
 ### 许可证
 - 软件：[GPL-3.0-or-later](LICENSE)

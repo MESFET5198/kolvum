@@ -42,7 +42,7 @@ A reference client is `lumina-plugin/backend/main.py` (pyserial).
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/api/status` | State, firmware, board, white-reference age, LED temperature, supply voltage, Wi-Fi |
-| GET | `/reconstruction.json` | This unit's colour calibration (`version` and data). Clients should use the device's copy |
+| GET | `/reconstruction.json` | Colour model data used by the WebUI (`version` and data). Clients should use the device's copy |
 | POST | `/api/settings` | Device settings |
 | POST | `/api/display` | Screen on/off |
 | POST | `/api/ota` | Firmware update (binary body) |
@@ -91,7 +91,7 @@ substrates {white|black: {patches {P1..Pn: [entry...]}}}
 entry = {source, white_id, dark[12], lit[12], sd[12], R[12], gain, int_ms, white_age_s, t_ms}
 fluo (optional) = {version, white {...}, patches {...}, black_patches {...}}
 ```
-- The 12 values per reading are the AS7341 channels in sensor order; the colour bands F1–F8 are indices 0–3
+- The 12 values per reading are the sensor channels in a fixed order; the colour bands F1–F8 are indices 0–3
   and 6–9.
 - `R` is band reflectance against the white reference stated by `white_id` (times its `rho`).
 - `source` is `"W"` (older files: `"blue"` or `"violet"`, treat as `"W"`).
