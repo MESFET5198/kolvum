@@ -110,7 +110,7 @@ let dev=null, session=null, sessionsList=[], accepted=new Set(), fitResult=null,
 let intCfg={u1_host:'',u1_port:80,u1_api_key_set:false,spoolman_url:''}, u1State={reachable:false,printing:false,can_write_colour:false,channels:[]};
 let lastMsg='', lastReading=null, wifiDismissed=store.get('fs-wifi-skip',false);
 const FALLBACK_LAYERS=[0,1,2,3,4,6,8,12,25];
-const NOISE=0.012;   /* single-reading anomaly floor, linear sRGB (re-seat repeat is about 0.005) */
+const NOISE=0.012;   /* single-reading anomaly floor */
 
 /* ---------- api ---------- */
 async function api(url,opt={}){
@@ -307,8 +307,7 @@ function fileBase(s){
 }
 function exportRaw(){if(!session)return;download(JSON.stringify(session,null,2),fileBase(session)+'.json','application/json');}
 /* One Lumina material (brand, name, material.json, stage_A) from the open session and its fit. */
-/* spectral: experimental. Adds the per-band (F1..F8) E/k fit under meta.box.bands for the band-stacking build of Lumina.
-   Lumina keeps meta.box as it is, so today's Lumina imports the same material as the normal download. */
+/* spectral export (experimental); the normal download is unchanged. */
 function luminaItem(opts={}){
   const {S,fit,E,k,warnings,quality}=fitResult,now=new Date().toISOString(),layers=S.layers,cw=F.cardFor(session,'white'),cb=F.cardFor(session,'black'),lh=cw.layer_height_mm,tw=Array.isArray(S.thickness)?S.thickness:S.thickness.white,tb=Array.isArray(S.thickness)?S.thickness:S.thickness.black;
   const qualityReasons=quality.channels.flatMap((q,c)=>q.reasons.map(r=>'RGB'[c]+': '+r));
@@ -351,7 +350,7 @@ function luminaItem(opts={}){
       ...(sw?{swatch_hex:sw.hex,swatch_rgb:sw.srgb,swatch_lab:sw.lab.map(v=>+v.toFixed(4))}:{}),
       fit_samples:{schema_version:'1.0',thickness_mm:S.thickness,white_linear:S.white.map(R6),black_linear:S.black.map(R6)}},
     source:{spec,box_manifest:{schema_version:'1.0',kind:'lumina_box_gradient_card',sessions:[session.id],white:{card_format:cw.format,variant:cw.variant||'legacy'},black:{card_format:cb.format,variant:cb.variant||'legacy'}}},verification_count:1};
-  /* step 2: optional fluorescence block, only for fluorescent filaments (non-fluorescent exports unchanged) */
+  /* optional fluorescence block (non-fluorescent exports unchanged) */
   const flb=fitResult.only?null:F.fluorescenceExportBlock(F.fitFluorescence(session),{layer_height_mm:lh,q_source:qSource()});
   if(flb)material.fluorescence=flb;
   let zipName=fileBase(session)+'.zip';
@@ -466,7 +465,6 @@ function renderHeader(){
   if(dev&&!dev.sensor_ok)msg=T('The colour sensor does not respond. Unplug the probe and plug it in again.','颜色传感器无响应。请拔掉探头电源后重新插上。');
   b.innerHTML=msg?'<div class="wrap" style="padding-bottom:0"><div class="note bad">'+esc(msg)+'</div></div>':'';
 }
-/* Which Q the fit runs on: the device serves its per-unit Q in place of the built-in one. */
 function qSource(){return dev&&dev.reconstruction&&dev.reconstruction!=='built-in'?'per-unit':'built-in';}
 async function pollStatus(){
   try{dev=await api('/api/status');}catch{dev=null;}
@@ -848,12 +846,10 @@ function viewResult(){
   $('rDel').onclick=async()=>{if(!confirm(T('Delete '+(m.name||session.id)+' and all its readings?','删除 '+(m.name||session.id)+' 及其全部读数？')))return;await api('/api/session/'+encodeURIComponent(session.id),{method:'DELETE'});store.del('fs-sum-'+session.id);session=null;location.hash='#/library';};
 }
 
-/* ---------- fluorescence pass (V6 red B + UV A; measured and shown, not applied to the export yet) ---------- */
+/* ---------- fluorescence pass ---------- */
 let fluoFocus=null;
 function fluoAnalysis(sub='white'){return F.fluoBands(session,sub);}
 const fluoSubs=()=>['white','black'].filter(sub=>F.cardFor(session,sub).patches.some(p=>readings(sub,p.id).length));
-/* The red + UV reading of the white reference is taken with every white calibration (firmware after 0.9.0). While the white is
-   unchanged the pass reuses it and skips the dock; the session still stores the reading it used. */
 const dockStored=()=>!!(dev&&dev.fluo_dock_white_id&&dev.fluo_dock_white_id===dev.white_id&&!dev.white_stale);
 function fluoNext(){const fl=session.fluo||{};if(fluoFocus)return fluoFocus;if(!fl.white&&!dockStored())return 'DOCK';
   for(const sub of fluoSubs()){const got=(sub==='black'?fl.black_patches:fl.patches)||{},p=F.cardFor(session,sub).patches.find(p=>!got[p.id]);if(p)return sub+':'+p.id;}

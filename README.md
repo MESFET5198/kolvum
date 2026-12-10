@@ -23,7 +23,8 @@ see exactly what the probe writes to your printer and to Spoolman.
 | [Spoolman](https://github.com/Donkie/Spoolman) | Writes the filament colour and optical profile (extra fields) and matches spools by RFID |
 | Klipper / Moonraker (Snapmaker U1) | Reads the filament channels and stores optical profiles in the Moonraker database |
 
-![The probe's web interface](docs/images/webui-library.png)
+![Measuring: one patch at a time, each turns its colour when done](docs/images/webui-measure.png)
+![Result: download the Lumina material](docs/images/webui-result.png)
 No app to install: open the probe's page on a phone or computer. It walks you through each patch and sends the
 result to Lumina, the printer or Spoolman.
 
@@ -97,7 +98,8 @@ Kolvum 是一个面向 3D 打印耗材的光学测量平台。探头在自带的
 | [Spoolman](https://github.com/Donkie/Spoolman) | 写入耗材颜色和光学参数（extra 字段），按 RFID 匹配料盘 |
 | Klipper / Moonraker（Snapmaker U1） | 读取料盘通道，把光学参数写进 Moonraker 数据库 |
 
-![探头网页界面](docs/images/webui-library.png)
+![测量页：按提示一格一格测，每格完成会变色](docs/images/webui-measure.png)
+![结果页：直接下载 Lumina 材料包](docs/images/webui-result.png)
 不用装软件，手机或电脑打开探头的网页就能用。网页一步一步告诉你测哪一格，测完发送到 Lumina、打印机或 Spoolman。
 
 测试中：荧光耗材（近期完成）。
