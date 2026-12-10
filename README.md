@@ -44,12 +44,19 @@ with the probe-measured parameters. For both prints, including the photo-calibra
 match the real prints to a mean ΔE2000 of 3.4. The probe data describes how these filaments really behave,
 whichever data the image was planned with.
 
+### Test results and limitations
+More results (colour card accuracy, repeatability, fluorescent filaments) and what accurate data can and cannot
+fix: [docs/findings.md](docs/findings.md). In short, the filament set still limits which colours are possible,
+very saturated blues and reds remain hard for layer stacking, and printer settings, filament batch and viewing
+light all affect the print.
+
 ### Contents
 | Path | Contents |
 |---|---|
 | `docs/protocol.md` | Device HTTP API, USB serial bridge, raw session format |
 | `docs/export-formats.md` | Lumina material bundle, optical profile JSON, Spoolman / Moonraker fields |
 | `docs/user-guide.md` | Measuring a filament |
+| `docs/findings.md` | Test results, limitations and disclaimer |
 | `webui/` | The web interface served by the probe |
 | `lumina-plugin/` | Lumina Studio Creative Workshop plugin |
 | `firmware/integrations/` | Firmware code that talks to Moonraker and Spoolman |
@@ -100,6 +107,11 @@ Kolvum 是一个面向 3D 打印耗材的光学测量平台。探头在自带的
 
 我们还从 G-code 还原了两块板实际使用的叠层，用探头测得的参数计算颜色。两块板（包括拍照校准那块）
 的计算结果与实物的平均 ΔE2000 都是 3.4。也就是说，不管图是按哪份数据排的，探头数据都能如实描述这些耗材。
+
+### 测试结果与局限
+更多结果（标准色卡准确度、重复性、荧光耗材）以及准确的数据能解决什么、不能解决什么，见
+[docs/findings.md](docs/findings.md#中文)。简单说：耗材组合仍然决定能打出哪些颜色，高饱和的蓝和红仍是叠色的难点，
+打印参数、耗材批次和观察光线都会影响成品。
 
 ### 许可证
 - 软件：[GPL-3.0-or-later](LICENSE)
