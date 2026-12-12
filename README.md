@@ -4,6 +4,8 @@
 
 **爱发电 / Support:** [给每一卷耗材建一份“光学档案”｜Kolvum Box 首批支持计划](https://ifdian.net/a/KolvumBox)
 
+**开发进展 / Progress:** [docs/progress.md](docs/progress.md)（按时间记录的测试结果与问题，中文）
+
 ![Original image, probe-calibrated print and photo-calibrated print](docs/images/straw-hat-comparison.jpg)
 
 ---
