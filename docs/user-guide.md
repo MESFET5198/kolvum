@@ -1,8 +1,9 @@
 # Measuring a filament
 
 You need the probe with its dock and strip track, and two gradient strips of the filament: one printed on a
-white base and one on a black base, **in the same print job** (files: `cards/strip/`, 0.04 or 0.08 mm layers).
-Print the strips at the layer height you print with.
+white base and one on a black base, **in the same print job** (files: `cards/strip/`). The strips come in 0.04 and
+0.08 mm layers; print the one closest to the layer height you print with, without changing its layer height,
+because the measurement assumes the strip's own patch thicknesses.
 
 The screenshots below show the English interface with an example session.
 
