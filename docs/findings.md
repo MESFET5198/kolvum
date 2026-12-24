@@ -20,12 +20,13 @@ and warm: hair came out red-brown or red-orange, the sea and railings turned gre
 We read which layers were actually printed at each point (from the G-code) and computed the colour with probe
 data. It matches **both** boards, the photo-calibrated one too: mean ΔE2000 **3.4 / 3.4** for the straw-hat
 image and **4.5 / 4.8** for the orange-hair image. So the probe data describes the filaments as they really are,
-and with it the computed colour is what you get. Prints: see the [README](../README.md#probe-vs-photo-calibration).
+and the computed colour comes close to what you get, though not exactly. Prints: see the [README](../README.md#probe-vs-photo-calibration).
 
 ### 3. Repeatable
 ![Same card measured again after 10 hours and 2 days](images/repeatability.png)
-The same printed card, measured again 10 hours and 2 days later, with a fresh white reference and the probe
-re-seated each time: every patch within ΔE2000 0.7. Room light does not reach the sensor.
+The same printed card, measured again 10 hours and 2 days later, with the probe placed on the card again each
+time: median ΔE2000 0.3, range 0.06–0.75 over 18 values (below about 1 is hard to see side by side). Room light
+does not reach the sensor.
 
 ### 4. One strip per filament is enough
 ![0.04 mm data predicts 0.08 mm layers](images/layer-height.png)
@@ -82,11 +83,11 @@ provided as is, without warranty ([LICENSE](../LICENSE)).
 ### 2. 探头数据能提前算出打印结果
 ![按实际叠层计算 vs 实物](images/straw-hat-model-vs-print.png)
 从 G-code 读出每个点实际叠了哪几层，用探头数据算出应该是什么颜色，再和实物比。**两块板都算得准**，包括拍照版那块：
-草帽少女平均 ΔE2000 **3.4 / 3.4**，橙发女孩 **4.5 / 4.8**。问题出在拍照得到的数据上；用探头数据，算出来的颜色就是打出来的颜色。
+草帽少女平均 ΔE2000 **3.4 / 3.4**，橙发女孩 **4.5 / 4.8**。问题出在拍照得到的数据上；用探头数据，算出来的颜色和打出来的很接近，但不完全一样。
 
 ### 3. 稳定
 ![同一张卡隔 10 小时、隔两天重测](images/repeatability.png)
-同一张打印卡，隔 10 小时、隔两天重新测量，每次都重新校白、重新放置探头，每个色块的差都在 ΔE2000 0.7 以内。环境光进不来。
+同一张打印卡，隔 10 小时、隔两天重新测量，每次重新放置探头：18 个差值的中位数 ΔE2000 0.3，范围 0.06–0.75（1 以下并排放也很难看出）。环境光进不来。
 
 ### 4. 每种耗材打一条梯度条就够
 ![0.04 mm 数据预测 0.08 mm 层](images/layer-height.png)

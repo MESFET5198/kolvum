@@ -1,4 +1,4 @@
-# Kolvum — Open Filament Optical Measurement Platform
+# Kolvum Box S1 — Filament Optical Measurement Platform
 
 **[English](#english) | [中文](#中文)**
 
@@ -12,7 +12,7 @@
 
 ## English
 
-Kolvum is an optical measurement platform for 3D-printing filament. The probe measures a printed thickness
+Kolvum is an optical measurement platform for 3D-printing filament; Kolvum Box S1 is its probe. The probe measures a printed thickness
 ladder under its own controlled light and turns the readings into the filament's real colour and transparency,
 ready for slicers and colour-mixing tools. No photos, no guessing at white balance.
 
@@ -25,7 +25,7 @@ see exactly what the probe writes to your printer and to Spoolman.
 |---|---|
 | [Lumina Studio](https://github.com/lumina-layer-studio/Lumina-Layers) | Creative Workshop plugin: connects to the probe over USB or Wi-Fi and imports measured materials straight into the library. You can also download a material ZIP and import it by hand |
 | [Spoolman](https://github.com/Donkie/Spoolman) | Writes the filament colour and optical profile (extra fields) and matches spools by RFID |
-| Klipper / Moonraker (Snapmaker U1) | Reads the filament channels and stores optical profiles in the Moonraker database |
+| Klipper / Moonraker (Snapmaker U1) | Reads the filament channels and stores optical profiles in the Moonraker database. Write and read-back verified on a physical U1; filing by spool RFID is not yet verified on hardware |
 
 ![Measuring: one patch at a time, each turns its colour when done](docs/images/webui-measure.png)
 ![Result: download the Lumina material](docs/images/webui-result.png)
@@ -39,7 +39,7 @@ Same image, printer, filaments (yellow, red, blue, white PLA) and 0.08 mm layers
 Both prints shot in RAW with a colour card and corrected the same way.
 
 ![Hair close-up: original, probe, photo](docs/images/straw-hat-hair.jpg)
-Photo data: red-brown hair with orange strands, green-tinted sea and railings. Probe data: dark brown hair like
+Photo data: red-brown hair with orange strands, green-tinted sea and railings. Probe data: darker hair, closer to
 the original. Both slicer previews looked almost the same.
 
 ![Same filaments, two sets of material data](docs/images/two-parameter-sets.png)
@@ -47,7 +47,7 @@ Three images printed so far; the photo data pushed all three red and warm.
 
 ![Computed from the printed layers vs the real print](docs/images/straw-hat-model-vs-print.png)
 Colours computed from each print's real layers (from the G-code) with probe data match **both** prints to a mean
-ΔE2000 of 3.4 (4.5 / 4.8 on the orange-hair image). The probe data describes the filaments as they really are.
+ΔE2000 of 3.4 (4.5 / 4.8 on the orange-hair image): close, not exact. The probe data describes the filaments as they really are.
 
 ### Test results and limitations
 ![Gamut limit: original, previews and prints](docs/images/gamut-rose.jpg)
@@ -68,17 +68,17 @@ More results (repeatability, layer height, fluorescent filaments) and the limits
 | `lumina-plugin/` | Lumina Studio Creative Workshop plugin |
 | `firmware/integrations/` | Firmware code that talks to Moonraker and Spoolman |
 | `cards/strip/` | Printable gradient strips (0.04 / 0.08 mm layers) |
-| `tools/` | WebUI mock (no hardware needed) and tests |
+| `tools/` | WebUI mock (simulated probe; needs the colour model files from your probe) and tests |
 
-Probe firmware is distributed as binary releases.
+The probe firmware is closed source and not in this repository; it comes installed on the probe.
 
 ### Quick start
 ```sh
-node tools/webui_mock.mjs            # WebUI against a simulated probe: http://localhost:8765/
+node tools/webui_mock.mjs            # WebUI against a simulated probe (needs webui/core/ files): http://localhost:8765/
 python -m pytest tools lumina-plugin/tests -q
 node tools/test_u1_integration.mjs
 ```
-The mock serves the WebUI's model files from `webui/core/` (see `webui/core/README.md`).
+The mock serves the WebUI's colour model files from `webui/core/`. They come with the probe firmware and are not in this repository: download them from your own probe first (see `webui/core/README.md`).
 
 ### License
 - Software: [GPL-3.0-or-later](LICENSE)
@@ -89,7 +89,7 @@ The mock serves the WebUI's model files from `webui/core/` (see `webui/core/READ
 
 ## 中文
 
-Kolvum 是一个面向 3D 打印耗材的光学测量平台。探头在自带的受控光源下测量打印出来的梯度条，
+Kolvum 是一个面向 3D 打印耗材的光学测量平台，Kolvum Box S1 是它的探头。探头在自带的受控光源下测量打印出来的梯度条，
 得出每种耗材真实的颜色和透光参数，直接交给切片和配色软件使用。不用拍照，也不用猜白平衡。
 
 这个仓库包含设备通信协议、网页界面、Lumina Studio 插件、打印机与库存系统联动，以及导出格式。
@@ -100,7 +100,7 @@ Kolvum 是一个面向 3D 打印耗材的光学测量平台。探头在自带的
 |---|---|
 | [Lumina Studio](https://github.com/lumina-layer-studio/Lumina-Layers) | 创意工坊插件，通过 USB 或 Wi-Fi 连接探头，测完直接导入材料库；也可以下载材料 ZIP 手动导入 |
 | [Spoolman](https://github.com/Donkie/Spoolman) | 写入耗材颜色和光学参数（extra 字段），按 RFID 匹配料盘 |
-| Klipper / Moonraker（Snapmaker U1） | 读取料盘通道，把光学参数写进 Moonraker 数据库 |
+| Klipper / Moonraker（Snapmaker U1） | 读取料盘通道，把光学参数写进 Moonraker 数据库。已在真机 U1 上验证写入和读回；按料盘 RFID 归档还没在真机上验证 |
 
 ![测量页：按提示一格一格测，每格完成会变色](docs/images/webui-measure.png)
 ![结果页：直接下载 Lumina 材料包](docs/images/webui-result.png)
@@ -115,8 +115,8 @@ Kolvum 是一个面向 3D 打印耗材的光学测量平台。探头在自带的
 ![两套参数打出来的颜色](docs/images/two-parameter-sets.png)
 
 - 目前打了三张图，拍照数据三次都往红、往暖的方向偏。
-- 拍照数据：头发偏红棕、夹着橙色发丝，海面和栏杆发绿。探头数据：头发是原图的深棕色。两版切片预览几乎一样。
-- 按 G-code 里的实际叠层用探头数据计算颜色，与**两块**实物的平均差都是 ΔE2000 3.4（橙发女孩那张是 4.5 / 4.8）。探头数据如实描述了这些耗材。
+- 拍照数据：头发偏红棕、夹着橙色发丝，海面和栏杆发绿。探头数据：头发更深，更接近原图。两版切片预览几乎一样。
+- 按 G-code 里的实际叠层用探头数据计算颜色，与**两块**实物的平均差都是 ΔE2000 3.4（橙发女孩那张是 4.5 / 4.8），接近但不完全一样。探头数据如实描述了这些耗材。
 
 ### 测试结果与局限
 ![按实际叠层计算 vs 实物](docs/images/straw-hat-model-vs-print.png)
