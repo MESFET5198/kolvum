@@ -68,17 +68,17 @@ More results (repeatability, layer height, fluorescent filaments) and the limits
 | `lumina-plugin/` | Lumina Studio Creative Workshop plugin |
 | `firmware/integrations/` | Firmware code that talks to Moonraker and Spoolman |
 | `cards/strip/` | Printable gradient strips (0.04 / 0.08 mm layers) |
-| `tools/` | WebUI mock (no hardware needed) and tests |
+| `tools/` | WebUI mock (simulated probe; needs the colour model files from your probe) and tests |
 
 Probe firmware is distributed as binary releases.
 
 ### Quick start
 ```sh
-node tools/webui_mock.mjs            # WebUI against a simulated probe: http://localhost:8765/
+node tools/webui_mock.mjs            # WebUI against a simulated probe (needs webui/core/ files): http://localhost:8765/
 python -m pytest tools lumina-plugin/tests -q
 node tools/test_u1_integration.mjs
 ```
-The mock serves the WebUI's model files from `webui/core/` (see `webui/core/README.md`).
+The mock serves the WebUI's colour model files from `webui/core/`. They come with the probe firmware and are not in this repository: download them from your own probe first (see `webui/core/README.md`).
 
 ### License
 - Software: [GPL-3.0-or-later](LICENSE)

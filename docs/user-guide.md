@@ -58,6 +58,7 @@ quality (*good*, *fair* or *check*). *Notes* explains anything worth a look, for
 
 All measurements stay on the probe and are listed under *Library*. *Device → Data* exports them all at once.
 
-## Try it without hardware
-`node tools/webui_mock.mjs`, then open `http://localhost:8765/`. The mock needs the colour model files that come
-with the probe firmware; see `webui/core/README.md`.
+## Try the WebUI on a computer
+`tools/webui_mock.mjs` runs the WebUI against a simulated probe. It needs the colour model files that come with
+the probe firmware and are not in this repository, so download them from your own probe first (see
+`webui/core/README.md`). Then run `node tools/webui_mock.mjs` and open `http://localhost:8765/`.

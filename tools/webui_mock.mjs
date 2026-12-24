@@ -1,4 +1,5 @@
-// Mock Kolvum S1 device (with fake Moonraker + fake Spoolman) for trying the WebUI without hardware.
+// Mock Kolvum S1 device (with fake Moonraker + fake Spoolman) for trying the WebUI on a computer.
+// Needs the colour model files from your own probe in webui/core/ (see webui/core/README.md).
 // node tools/webui_mock.mjs [port]  ->  http://localhost:8765/
 // POST /__ctl {"clock":700} ages white, {"glitchNext":true} spoils next reading,
 // {"busy":true} simulates active measurement, {"u1Down":true} / {"spoolmanDown":true} simulates network errors,
@@ -120,7 +121,7 @@ const server = http.createServer(async (req, res) => {
     const a = whiteAge();
     return send(res, 200, {
       fw: '0.9.1', fluo: true, auto_summarize: state.autoSummarize, boot_anim: state.bootAnim, serial: state.serial, maker_s: makerS(), reconstruction: state.recon ? state.recon.version : 'built-in', ap_ssid: 'Kolvum-0000', white_ref: state.whiteRef, dock_rho: state.dockRho,
-      sensor: 'AS7341', sensor_ok: true,
+      sensor: 'colour sensor', sensor_ok: true,
       white_present: state.whiteId > 0, white_stale: a < 0 || a > state.maxAge,
       white_id: state.whiteId, fluo_dock_white_id: state.fluoDockId, white_age_s: a > state.maxAge ? -1 : a, white_max_age_s: state.maxAge,
       rho: state.rho, supply_sense: true, supply_v: 9.6, supply_ok: true,
