@@ -41,7 +41,7 @@ python make_3mf.py && python make_manifest.py
 1. Use the black strip track that comes with the probe. Its floor is the backing under every patch.
 2. Strip **face up**, chamfered end first, into the channel until the first click: P1 is under the probe.
 3. Put the probe into the track. It only fits one way round.
-4. **White reference = P1 of the white strip**, in the track.
-5. Measure P1 → P9, pushing the strip one click per patch. Then measure **back from P9 → P1**: that is the second, independently seated reading of every patch.
+4. Take the **white reference** on the dock when the page asks for it.
+5. Measure P1 → P9, pushing the strip one click per patch. One pass is enough; the page asks again for a patch that looks off.
 6. Swap to the black strip and repeat.
 

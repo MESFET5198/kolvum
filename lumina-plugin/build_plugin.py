@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 WEBUI = ROOT.parent / "webui"
-# Measurement core is loaded from the connected probe at runtime (/reconstruction.js, /fit.js).
+# The colour model is loaded from the connected probe at runtime.
 OUT_HTML = ROOT / "ui" / "index.html"
 OUT_PKG = ROOT / "kolvum-probe-1.0.0.lumina-workshop"
 
@@ -193,8 +193,8 @@ async function probeBackendOta(file) {
   return parsed.body;
 }
 
-/* Measurement core (/reconstruction.js and /fit.js) is loaded from the connected probe at runtime. */
-let __qLoadedFor = null, __qState = "built-in", __coreLoading = null;
+/* The colour model is loaded from the connected probe at runtime. */
+let __coreLoadedFor = null, __coreLoading = null;
 function __evalModuleText(codeText, argNames, returnExpr) {
   const pairs = [];
   const src = String(codeText || "");
@@ -320,9 +320,9 @@ function __evalModuleText(codeText, argNames, returnExpr) {
   return fn;
 }
 
-async function loadDeviceQ(force = false) {
+async function loadDeviceCore(force = false) {
   const key = getProbeTransport() + "|" + (getProbeTransport() === "usb" ? getProbePort() : getProbeHost()) + "|" + ((dev && dev.reconstruction) || "");
-  if (!force && F && key === __qLoadedFor) return F;
+  if (!force && F && key === __coreLoadedFor) return F;
   if (__coreLoading && !force) return __coreLoading;
   __coreLoading = (async () => {
     try {
@@ -330,19 +330,17 @@ async function loadDeviceQ(force = false) {
       const fitCode = await api("/fit.js");
       if (typeof reconCode !== "string" || typeof fitCode !== "string") throw new Error("bad core response");
       const reconMod = __evalModuleText(reconCode, [], "{ RECONSTRUCTION }")();
-      if (!reconMod || !reconMod.RECONSTRUCTION || !Array.isArray(reconMod.RECONSTRUCTION.Q)) throw new Error("bad reconstruction");
+      if (!reconMod || !reconMod.RECONSTRUCTION) throw new Error("bad core response");
       F = __evalModuleText(fitCode, ["RECONSTRUCTION"], null)(reconMod.RECONSTRUCTION);
-      __qLoadedFor = key;
-      __qState = (dev && dev.reconstruction && dev.reconstruction !== "built-in") ? "per-unit" : "built-in";
-      const c = document.getElementById("chipQ");
+      __coreLoadedFor = key;
+      const c = document.getElementById("chipCore");
       if (c) {
-        c.textContent = "Q " + F.RECONSTRUCTION_INFO.version;
-        c.classList.toggle("hide", false);
+        c.classList.add("hide");
       }
       return F;
     } catch (e) {
-      __qLoadedFor = null;
-      const c = document.getElementById("chipQ");
+      __coreLoadedFor = null;
+      const c = document.getElementById("chipCore");
       if (c && !F) {
         c.textContent = T("Core not loaded", "未加载核心");
         c.classList.toggle("hide", false);
@@ -424,7 +422,7 @@ def build_ui() -> None:
     # Add Probe Host bar inside <header>
     html = _sub(html, 
         '<div class="chips"><span id="chipHost" class="chip">',
-        '<div class="chips"><label class="chip" style="gap:6px;padding:3px 8px"><span>探头</span><select id="probeTr" style="height:26px;font-size:12px;padding:0 4px"><option value="wifi">Wi-Fi</option><option value="usb">USB</option></select><input id="probeHostIn" style="height:26px;width:155px;font-size:12px;padding:0 6px" placeholder="http://192.168.1.70"><select id="probePortIn" class="hide" style="height:26px;max-width:220px;font-size:12px;padding:0 4px"></select><button id="probePortRefresh" type="button" class="hide" title="刷新端口" style="height:26px;padding:0 6px;font-size:12px">↻</button><button id="probeHostBtn" type="button" style="height:26px;padding:0 8px;font-size:12px">连接</button><button id="probeToWifi" type="button" class="hide" style="height:26px;padding:0 8px;font-size:12px"></button></label><span id="chipQ" class="chip mono hide"></span><span id="chipHost" class="chip">'
+        '<div class="chips"><label class="chip" style="gap:6px;padding:3px 8px"><span>探头</span><select id="probeTr" style="height:26px;font-size:12px;padding:0 4px"><option value="wifi">Wi-Fi</option><option value="usb">USB</option></select><input id="probeHostIn" style="height:26px;width:155px;font-size:12px;padding:0 6px" placeholder="http://192.168.1.70"><select id="probePortIn" class="hide" style="height:26px;max-width:220px;font-size:12px;padding:0 4px"></select><button id="probePortRefresh" type="button" class="hide" title="刷新端口" style="height:26px;padding:0 6px;font-size:12px">↻</button><button id="probeHostBtn" type="button" style="height:26px;padding:0 8px;font-size:12px">连接</button><button id="probeToWifi" type="button" class="hide" style="height:26px;padding:0 8px;font-size:12px"></button></label><span id="chipCore" class="chip mono hide"></span><span id="chipHost" class="chip">'
     )
 
     # Replace api() to serialize backend tasks (backend runs one task at a time)
@@ -466,17 +464,17 @@ def build_ui() -> None:
     html = _sub(html, "setTimeout(()=>location.reload(),6000);", "setTimeout(()=>pollStatus().then(()=>fillDevice()),6000);")
 
     # Update exportZip() and exportBatch() to import directly into Lumina via material.import
-    old_export_zip = """function exportZip(spectral=false){
+    old_export_zip = """function exportZip(){
   if(!fitResult)return null;
-  const it=luminaItem({spectral});
+  const it=luminaItem();
   if(it.forced&&!confirm(T('This fit failed quality checks. Export anyway?\\n','此拟合未通过质量检查。仍要导出吗？\\n')+it.qualityReasons.join('\\n')))return null;
   const {dir,bytes}=luminaBundleZip({brand:it.brand,name:it.name,material:it.material,stage:it.stage});
   download(bytes,it.zipName,'application/zip');
   return {dir,bytes,zipName:it.zipName};
 }"""
-    new_export_zip = """async function exportZip(spectral=false){
+    new_export_zip = """async function exportZip(){
   if(!fitResult)return null;
-  const it=luminaItem({spectral});
+  const it=luminaItem();
   if(it.forced&&!confirm(T('This fit failed quality checks. Sync anyway?\\n','此拟合未通过质量检查。仍要同步吗？\\n')+it.qualityReasons.join('\\n')))return null;
   const {dir,bytes}=luminaBundleZip({brand:it.brand,name:it.name,material:it.material,stage:it.stage});
   const res=await importArchiveToLumina(it.zipName,bytes,[it]);
@@ -496,22 +494,17 @@ def build_ui() -> None:
     assert old_export_batch_dl in html, "Could not locate exportBatch download"
     html = _sub(html, old_export_batch_dl, new_export_batch_dl)
 
-    # q_source follows the Q the plugin actually loaded, not the device status alone
-    old_qsrc = "function qSource(){return dev&&dev.reconstruction&&dev.reconstruction!=='built-in'?'per-unit':'built-in';}"
-    assert old_qsrc in html, "Could not locate qSource()"
-    html = _sub(html, old_qsrc, "function qSource(){return __qState==='per-unit'?'per-unit':'built-in';}")
-
-    # Reload the device core whenever the status reports a different unit or reconstruction
+    # Reload the device core whenever the status reports a different probe or colour model
     old_poll = "  renderHeader();"
     assert html.count(old_poll) >= 1, "Could not locate renderHeader() in pollStatus"
     html = _sub(html, "async function pollStatus(){\n  try{dev=await api('/api/status');}catch{dev=null;}",
-                        "async function pollStatus(){\n  try{dev=await api('/api/status');}catch{dev=null;}\n  if(dev){try{await loadDeviceQ();}catch{}}\n  renderTransportHint();", 1)
-    assert "await loadDeviceQ();" in html, "Could not hook loadDeviceQ into pollStatus"
+                        "async function pollStatus(){\n  try{dev=await api('/api/status');}catch{dev=null;}\n  if(dev){try{await loadDeviceCore();}catch{}}\n  renderTransportHint();", 1)
+    assert "await loadDeviceCore();" in html, "Could not hook loadDeviceCore into pollStatus"
 
     # Ensure measurement core is loaded before viewMeasure / viewResult run
     html = _sub(html,
         "  if(r.view==='measure'){if(r.id&&(!session||session.id!==r.id))await openSession(r.id);if(!r.id){session=null;}return viewMeasure();}\n  if(r.view==='result'){if(r.id&&(!session||session.id!==r.id))await openSession(r.id);return viewResult();}",
-        "  if(r.view==='measure'){if(!F)await loadDeviceQ();if(r.id&&(!session||session.id!==r.id))await openSession(r.id);if(!r.id){session=null;}return viewMeasure();}\n  if(r.view==='result'){if(!F)await loadDeviceQ();if(r.id&&(!session||session.id!==r.id))await openSession(r.id);return viewResult();}")
+        "  if(r.view==='measure'){if(!F)await loadDeviceCore();if(r.id&&(!session||session.id!==r.id))await openSession(r.id);if(!r.id){session=null;}return viewMeasure();}\n  if(r.view==='result'){if(!F)await loadDeviceCore();if(r.id&&(!session||session.id!==r.id))await openSession(r.id);return viewResult();}")
 
     # Update button labels and async handler for Sync to Lumina Material
     html = _sub(html, "T('Download Lumina material (.zip)','下载 Lumina 材料（.zip）')", "T('Sync to Lumina Material','同步到 Lumina 耗材库')")
@@ -520,12 +513,6 @@ def build_ui() -> None:
     new_rzip = "$('rZip').onclick=async()=>{const b=$('rZip');b.disabled=true;msg.innerHTML='<span class=\"muted\">'+T('Syncing to Lumina…','正在同步到 Lumina……')+'</span>';try{const z=await exportZip();if(z&&z.res&&z.res.status==='imported'){msg.innerHTML='<span style=\"color:#7FE0D5\">'+T('Synced to Lumina: ','已同步到 Lumina 耗材库：')+esc(z.dir)+'</span>';}else if(z){msg.innerHTML='<span class=\"warn\">'+T('Sync cancelled.','已取消同步。')+'</span>';}else{msg.innerHTML='';}}catch(e){msg.innerHTML='<span style=\"color:#FF9A90\">'+esc(e.message)+'</span>';}finally{b.disabled=false;}};"
     assert old_rzip in html, "Could not locate rZip onclick"
     html = _sub(html, old_rzip, new_rzip)
-    # Experimental spectral data (per-band E/k under meta.box.bands): its own button, same import path
-    html = _sub(html, "T('Spectral data for Lumina (.zip)','光谱数据 Lumina 材料（.zip）')", "T('Sync spectral data to Lumina','同步光谱数据到 Lumina 耗材库')")
-    old_rzips = "if($('rZipS'))$('rZipS').onclick=()=>{const z=exportZip(true);if(z)msg.innerHTML='<span style=\"color:#7FE0D5\">'+T('Saved ','已保存 ')+esc(z.zipName)+T(' (experimental spectral data). In Lumina it shows as ','（实验性光谱数据）。在 Lumina 中显示为 ')+esc(z.dir)+'</span>';};"
-    new_rzips = "if($('rZipS'))$('rZipS').onclick=async()=>{const b=$('rZipS');b.disabled=true;msg.innerHTML='<span class=\"muted\">'+T('Syncing to Lumina…','正在同步到 Lumina……')+'</span>';try{const z=await exportZip(true);if(z&&z.res&&z.res.status==='imported'){msg.innerHTML='<span style=\"color:#7FE0D5\">'+T('Synced to Lumina with experimental spectral data: ','已同步到 Lumina 耗材库（含实验性光谱数据）：')+esc(z.dir)+'</span>';}else if(z){msg.innerHTML='<span class=\"warn\">'+T('Sync cancelled.','已取消同步。')+'</span>';}else{msg.innerHTML='';}}catch(e){msg.innerHTML='<span style=\"color:#FF9A90\">'+esc(e.message)+'</span>';}finally{b.disabled=false;}};"
-    assert old_rzips in html, "Could not locate rZipS onclick"
-    html = _sub(html, old_rzips, new_rzips)
 
     # Add in-memory fallback for store when localStorage is blocked in sandboxed iframe
     old_store = "const store={get(k,d=null){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};"
@@ -535,7 +522,7 @@ def build_ui() -> None:
 
     # Guard viewLibrary() against route changes while awaiting /api/sessions, and ensure core is loaded before rendering rows
     old_lib_guard = "sessionsList.sort((a,b)=>String(b.id).localeCompare(String(a.id)));\n  $('libCount').textContent="
-    new_lib_guard = "if(!F)try{await loadDeviceQ();}catch{}\n  if(route().view!=='library'||!$('libCount'))return;\n  sessionsList.sort((a,b)=>String(b.id).localeCompare(String(a.id)));\n  $('libCount').textContent="
+    new_lib_guard = "if(!F)try{await loadDeviceCore();}catch{}\n  if(route().view!=='library'||!$('libCount'))return;\n  sessionsList.sort((a,b)=>String(b.id).localeCompare(String(a.id)));\n  $('libCount').textContent="
     assert old_lib_guard in html, "Could not locate libCount guard"
     html = _sub(html, old_lib_guard, new_lib_guard)
 
@@ -550,10 +537,10 @@ if(kvLoader){
   clearTimeout(kvSlowTimer);
   kvLoader.classList.add('fade');setTimeout(()=>kvLoader.remove(),200);
 }
-async function statusLoop(){if(!busy&&!inFlight)await pollStatus();const r=route();let wait=(r.view==='measure'&&session)||(r.view==='result'&&$('fGo'))?700:3000;setTimeout(statusLoop,wait);}
+async function statusLoop(){if(!busy&&!inFlight)await pollStatus();const r=route();let wait=r.view==='measure'&&session?700:3000;setTimeout(statusLoop,wait);}
 setTimeout(statusLoop,1000);"""
-    new_boot = """if($('probeHostIn')){$('probeHostIn').value=getProbeHost();$('probeTr').onchange=()=>{store.set('fs-probe-transport',$('probeTr').value);applyTransportUi();};$('probePortRefresh').onclick=()=>listProbePorts();$('probeHostBtn').onclick=()=>{store.set('fs-probe-transport',$('probeTr').value);if($('probeTr').value==='usb')store.set('fs-probe-port',$('probePortIn').value);else setProbeHost($('probeHostIn').value);__qLoadedFor=null;F=null;pollStatus().then(()=>go());};$('probeToWifi').onclick=()=>{const ip=$('probeToWifi').dataset.ip;if(!ip)return;setProbeHost('http://'+ip);$('probeHostIn').value='http://'+ip;store.set('fs-probe-transport','wifi');applyTransportUi();__qLoadedFor=null;F=null;pollStatus().then(()=>go());};applyTransportUi();$('probeHostIn').onkeydown=e=>{if(e.key==='Enter')$('probeHostBtn').click();};}
-async function statusLoop(){if(!busy&&!inFlight)await pollStatus();const r=route();let wait=(r.view==='measure'&&session)||(r.view==='result'&&$('fGo'))?700:3000;setTimeout(statusLoop,wait);}
+    new_boot = """if($('probeHostIn')){$('probeHostIn').value=getProbeHost();$('probeTr').onchange=()=>{store.set('fs-probe-transport',$('probeTr').value);applyTransportUi();};$('probePortRefresh').onclick=()=>listProbePorts();$('probeHostBtn').onclick=()=>{store.set('fs-probe-transport',$('probeTr').value);if($('probeTr').value==='usb')store.set('fs-probe-port',$('probePortIn').value);else setProbeHost($('probeHostIn').value);__coreLoadedFor=null;F=null;pollStatus().then(()=>go());};$('probeToWifi').onclick=()=>{const ip=$('probeToWifi').dataset.ip;if(!ip)return;setProbeHost('http://'+ip);$('probeHostIn').value='http://'+ip;store.set('fs-probe-transport','wifi');applyTransportUi();__coreLoadedFor=null;F=null;pollStatus().then(()=>go());};applyTransportUi();$('probeHostIn').onkeydown=e=>{if(e.key==='Enter')$('probeHostBtn').click();};}
+async function statusLoop(){if(!busy&&!inFlight)await pollStatus();const r=route();let wait=r.view==='measure'&&session?700:3000;setTimeout(statusLoop,wait);}
 __WS__.ensurePort().then(async()=>{
   await pollStatus();
   await loadIntegrations();

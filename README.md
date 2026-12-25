@@ -70,7 +70,7 @@ More results (repeatability, layer height, fluorescent filaments) and the limits
 | `cards/strip/` | Printable gradient strips (0.04 / 0.08 mm layers) |
 | `tools/` | WebUI mock (simulated probe; needs the colour model files from your probe) and tests |
 
-The probe firmware is closed source and not in this repository; it comes installed on the probe.
+The probe firmware is not in this repository; it comes installed on the probe.
 
 ### Quick start
 ```sh

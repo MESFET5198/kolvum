@@ -110,7 +110,7 @@ let dev=null, session=null, sessionsList=[], accepted=new Set(), fitResult=null,
 let intCfg={u1_host:'',u1_port:80,u1_api_key_set:false,spoolman_url:''}, u1State={reachable:false,printing:false,can_write_colour:false,channels:[]};
 let lastMsg='', lastReading=null, wifiDismissed=store.get('fs-wifi-skip',false);
 const FALLBACK_LAYERS=[0,1,2,3,4,6,8,12,25];
-const NOISE=0.012;   /* single-reading anomaly floor */
+const NOISE=0.012;
 
 /* ---------- api ---------- */
 async function api(url,opt={}){
@@ -127,7 +127,7 @@ async function proxyCall(fn){if(proxyBusy)throw Error(T('Another printer/Spoolma
 const LUMINA03=[[0,0],[1,.08],[2,.16],[3,.24],[4,.32],[6,.64],[10,1.28],[15,2]];
 const luminaStripManifest=()=>({format:'lumina-official-strip',version:'0.3',variant:'lumina-0.3',substrate:'white and black strips from the Lumina 3MF',layer_height_mm:.08,layer_note:'0-0.32 and 1.92-2.0 mm at 0.08 mm layers, 0.32-1.92 mm at 0.16 mm',base_mm:3,card_mm:[22.7,173,3],patch_mm:20,pitch_mm:20,white_reference:'dock',measure_order:LUMINA03.map((_,i)=>'P'+(i+1)),patches:LUMINA03.map(([l,t],i)=>({id:'P'+(i+1),layers:l,thickness_mm:t,centre_mm:i?[0,-60.25+20*(i-1)]:[0,-78]}))});
 const handHeld=()=>{try{return F.cardFor(session,'white').format==='lumina-official-strip';}catch{return false;}};
-const stripManifest=h=>({format:'lumina-box-gradient-strip',version:3,variant:'strip-0.'+(h===.04?'04':'08'),substrate:'chosen when printing: print once on white and once on black',layer_height_mm:h,base_mm:2,card_mm:[230,30,3],patch_mm:22,pitch_mm:22,white_reference:'P1 of the white-substrate strip, measured in the track',measure_order:FALLBACK_LAYERS.map((_,i)=>'P'+(i+1)),patches:FALLBACK_LAYERS.map((l,i)=>({id:'P'+(i+1),layers:l,thickness_mm:l*h,centre_mm:[27+22*i,0]}))});
+const stripManifest=h=>({format:'lumina-box-gradient-strip',version:3,variant:'strip-0.'+(h===.04?'04':'08'),substrate:'chosen when printing: print once on white and once on black',layer_height_mm:h,base_mm:2,card_mm:[230,30,3],patch_mm:22,pitch_mm:22,white_reference:'dock',measure_order:FALLBACK_LAYERS.map((_,i)=>'P'+(i+1)),patches:FALLBACK_LAYERS.map((l,i)=>({id:'P'+(i+1),layers:l,thickness_mm:l*h,centre_mm:[27+22*i,0]}))});
 const swatchManifest=()=>({format:'lumina-box-solid-swatch',version:1,thickness_mm:3,card_mm:[76,30,3],patch_mm:22,white_reference:'dock',measure_order:['S1'],patches:[{id:'S1',layers:null,thickness_mm:3,centre_mm:[27,0]}]});
 const readings=(sub,pid)=>(session&&session.substrates[sub]&&session.substrates[sub].patches[pid])||[];
 const patchesOf=sub=>F.cardFor(session,sub).patches;
@@ -221,11 +221,8 @@ function computeFit(){
   const skipCh=only?null:[...fluorescent,...hump];
   const orderIssues=only?[]:F.orderOutliers(white,black,S.sd,skipCh||[],bands8);
   const warn=F.warnings(white,black,tq,fit,S.sd,skipCh,bands8).map(w=>hump.length&&w.startsWith(F.WARN.fluor)?(fluorescent.length?F.WARN.fluor+' '+fluorescent.map(c=>'RGB'[c]).join(''):null):w).filter(Boolean);
-  const p1readings=readings('white',S.ids[0]),isStrip=cw.format==='lumina-box-gradient-strip'||cw.format==='lumina-official-strip';
-  const whiteRefCheck=p1readings.some(r=>{const rho=(session.whites&&session.whites[String(r.white_id)]&&session.whites[String(r.white_id)].rho)||0.98;const v=F.entryR8(r,session);return v.reduce((a,x)=>a+x,0)/v.length>=0.95*rho;});
-  if(whiteRefCheck&&!isStrip)warn.push(T('White-card P1 is too close to the calibration reference; use a real PTFE reference, not printed white.','白底卡 P1 过于接近校白参考；请使用真正的 PTFE 白参考，不要用打印白色校白。'));
   const E=fit.map(f=>f.E),k=fit.map(f=>f.k),hex=F.rgbHex(E);
-  fitResult={S,fit,E,k,hex,warnings:warn,quality,fluorescent,hump,whiteRefCheck,only,white,black,tq,orderIssues};
+  fitResult={S,fit,E,k,hex,warnings:warn,quality,fluorescent,hump,only,white,black,tq,orderIssues};
   return {fit:fitResult};
 }
 const R4=v=>v.map(x=>+x.toFixed(4)),R6=v=>v.map(x=>+x.toFixed(6)),U6=v=>R6(v.map(x=>Math.min(1,Math.max(0,x))));
@@ -273,21 +270,21 @@ function warnText(w){
     }
     return T('A patch breaks the trend of its neighbours — usually the strip was not clicked in, or the probe tilted. Find the red cells in the ΔE table below, open "Re-measure patches" and measure those again.','有色块和相邻色块的趋势不一致——通常是梯度条没卡到位，或探头放歪了。在下方 ΔE 表里找红色的格子，点"补测色块"重测这几块。');
   }
-  if(w.startsWith(W.fluor)){const ch=w.slice(W.fluor.length).trim(),hasFluo=session&&session.fluo&&F.fitFluorescence(session).status==='ok';const tail=hasFluo?'':T(' Red + UV below records how strong it is.','可在下方补测红光 + UV 记录荧光强度。');return T('Fluorescent ('+ch+'), fitted from the black strip. Stacks with it on top may print slightly redder than Lumina predicts.','检测到荧光（'+ch+'），已改用黑底条拟合。叠在上层时打印出来可能比 Lumina 预测的略偏红。')+tail;}
+  if(w.startsWith(W.fluor)){const ch=w.slice(W.fluor.length).trim();return T('Fluorescent ('+ch+'). Stacks with it on top may print slightly redder than Lumina predicts.','检测到荧光（'+ch+'）。叠在上层时打印出来可能比 Lumina 预测的略偏红。');}
   return w;
 }
 const REASON={
   E_hard_limit:['E is pinned at 0 or 1','E 被压到了 0 或 1','Usually a white / very light filament measured on both strips (use the black strip only) or a reading taken off the strip.','通常是白色或很浅的耗材两根条都测了（改成只测黑底条），或者有读数不是在梯度条上测的。'],
-  channel_bright:['channel brighter than white (fluorescent emission), E capped at 1','通道比白板还亮（荧光发光），E 封顶为 1','Real result. Lumina cannot go above 1, so prints with it thick on top are a little brighter than predicted; the red + UV pass and the fluorescence block carry the emission.','真实结果。Lumina 的 E 最高只能到 1，所以它厚涂在最上层时，打印会比预测略亮；红光 + UV 测量和导出的荧光数据块会记录这部分发光。'],
+  channel_bright:['channel brighter than white (fluorescent emission), E capped at 1','通道比白板还亮（荧光发光），E 封顶为 1','Real result. Lumina cannot go above 1, so prints with it thick on top are a little brighter than predicted.','真实结果。Lumina 的 E 最高只能到 1，所以它厚涂在最上层时，打印会比预测略亮。'],
   channel_dark:['channel ≈ 0 (no such light in the colour)','通道 ≈ 0（颜色里几乎没有这种光）','Real result, nothing to do.','真实结果，不用处理。'],
   rmse_over_0_05:['the model misses the ladder by more than 0.05','模型和梯度条读数差超过 0.05','Re-measure the patches with red ΔE cells; if they read the same again, check the strip print (gaps, wrong order).','重测 ΔE 表里红色的色块；重测还一样，就检查梯度条打印（缝隙、顺序）。'],
   rmse_over_0_02:['the model misses the ladder by 0.02–0.05','模型和梯度条读数差 0.02–0.05','Usable. Often a translucent filament (one E/k per channel is a simplification).','可以用。半透明耗材常见（每通道一组 E/k 只是近似）。'],
   fewer_than_2_finite_points:['too few readings','读数太少','Measure the missing patches.','把缺的色块补测上。'],
-  fluorescent:['fluorescent, fitted from black strip','荧光通道，已改用黑底条拟合','Normal for fluorescent filaments.','荧光耗材的正常处理方式。'],
-  rgb_hump:['above the bare base in RGB, not fluorescent (colour conversion of a saturated colour), fitted from the black strip','RGB 上高过裸底板，但不是荧光（饱和色换算到 sRGB 造成的），改用黑底条拟合','Nothing to do.','不用处理。'],
+  fluorescent:['fluorescent','荧光通道','Normal for fluorescent filaments.','荧光耗材的正常处理方式。'],
+  rgb_hump:['very saturated colour in this channel','这个通道的颜色很饱和','Nothing to do.','不用处理。'],
   E_bracket_edge:['E near search bound','E 靠近搜索边界','Usually harmless.','一般不影响使用。'],
   not_converged:['thickest patches on white and black still differ','白底和黑底最厚色块仍不一样','Translucent filament; see the note on the thickest patch.','耗材偏透明；见说明里关于最厚色块的那条。'],
-  k_from_bands:['k taken from the sensor bands (the channel reads below zero)','k 取自传感器波段（这个通道读数低于 0）','Nothing to do; see the note.','不用处理，见说明。'],
+  k_from_bands:['very saturated colour in this channel','这个通道的颜色很饱和','Nothing to do.','不用处理。'],
   out_of_gamut:['the colour is outside sRGB in this channel; the RGB fit can only approximate it','这个通道的颜色超出 sRGB，RGB 拟合只能近似','Nothing to do; re-measuring will not change it.','不用处理，重测也不会改善。'],
   fewer_than_3_informative_steps:['opaque within 1–2 layers','1–2 层即基本遮盖','Expected for dark or saturated channels.','深色或饱和通道的正常现象。'],
 };
@@ -307,8 +304,7 @@ function fileBase(s){
 }
 function exportRaw(){if(!session)return;download(JSON.stringify(session,null,2),fileBase(session)+'.json','application/json');}
 /* One Lumina material (brand, name, material.json, stage_A) from the open session and its fit. */
-/* spectral export (experimental); the normal download is unchanged. */
-function luminaItem(opts={}){
+function luminaItem(){
   const {S,fit,E,k,warnings,quality}=fitResult,now=new Date().toISOString(),layers=S.layers,cw=F.cardFor(session,'white'),cb=F.cardFor(session,'black'),lh=cw.layer_height_mm,tw=Array.isArray(S.thickness)?S.thickness:S.thickness.white,tb=Array.isArray(S.thickness)?S.thickness:S.thickness.black;
   const qualityReasons=quality.channels.flatMap((q,c)=>q.reasons.map(r=>'RGB'[c]+': '+r));
   const forced=quality.overall==='fail';
@@ -323,20 +319,12 @@ function luminaItem(opts={}){
   const name=session.material.name||u1Name||session.id,brand=session.material.brand||u1Brand||'Kolvum';
   const stage={param_type:'stage_A',
     meta:{schema_version:'1.0',generated_at:now,source:'lumina_box_gradient_card',workflow:'single-stage-kit',warnings:[...warnings,...qualityReasons],image_source:'spectrometer',verification_count:1,
-      firmware_version:(dev&&dev.fw)||'unknown',box:{per_patch:perPatch,ladders:{white:cw,black:cb},whites:session.whites,raw_session_id:session.id,reconstruction:F.RECONSTRUCTION_INFO,
+      firmware_version:(dev&&dev.fw)||'unknown',box:{per_patch:perPatch,ladders:{white:cw,black:cb},whites:session.whites,raw_session_id:session.id,reconstruction:{version:F.RECONSTRUCTION_INFO.version},
         forced_export:forced,single_card:fitResult.only||null,fit:{channels:fit.map((f,c)=>({channel:'RGB'[c],E:f.E,k:f.k,E_bracket:f.E_bracket,E_at_bracket:f.E_at_bracket,method:f.method,rmse_linear:f.rmse_linear,rmse_white_card:f.rmse_white_card,status:quality.channels[c].status,reasons:quality.channels[c].reasons})),overall:quality.overall}}},
     parameters:{channels:[{channel_index:0,color_name:name,E:U6(E),k:R6(k)}],
       substrates:[{substrate_idx:0,substrate_id:'white',display_name:'White',C0:U6(C0w)},{substrate_idx:1,substrate_id:'black',display_name:'Black',C0:U6(C0b)}]},
     fitted_substrates:{white:{C0:U6(C0w)},black:{C0:U6(C0b)}},validation,
     source:{spec,manifest:{schema_version:'1.0',workflow:'single-stage-kit',material_default:session.material.type,substrate_id:'white',substrate_display_name:'White'}}};
-  const bf=opts.spectral&&!fitResult.only?F.bandFit(session):null;
-  if(bf){
-    const q6=F.RECONSTRUCTION_Q.map(row=>row.map(x=>+x.toFixed(6)));
-    stage.meta.box.bands={schema_version:'1.0',source:'kolvum',experimental:true,centres_nm:[...F.CENTRES],
-      E:U6(bf.E),k:R6(bf.k),C0_white:U6(bf.C0_white),C0_black:U6(bf.C0_black),rmse:R4(bf.rmse),
-      to_linear_rgb:F.RECONSTRUCTION_Q,to_linear_rgb_id:sha256hex(JSON.stringify(q6)),
-      reconstruction:F.RECONSTRUCTION_INFO.version,q_source:qSource(),layer_height_mm:lh};
-  }
   const mtype=String(session.material.type||'').trim();
   /* Lumina reads the type from material_type (core/single_stage/material_files.py); without it the library shows
      "type not specified" unless PLA / PETG happens to be part of the name. */
@@ -350,20 +338,14 @@ function luminaItem(opts={}){
       ...(sw?{swatch_hex:sw.hex,swatch_rgb:sw.srgb,swatch_lab:sw.lab.map(v=>+v.toFixed(4))}:{}),
       fit_samples:{schema_version:'1.0',thickness_mm:S.thickness,white_linear:S.white.map(R6),black_linear:S.black.map(R6)}},
     source:{spec,box_manifest:{schema_version:'1.0',kind:'lumina_box_gradient_card',sessions:[session.id],white:{card_format:cw.format,variant:cw.variant||'legacy'},black:{card_format:cb.format,variant:cb.variant||'legacy'}}},verification_count:1};
-  /* optional fluorescence block (non-fluorescent exports unchanged) */
-  const flb=fitResult.only?null:F.fluorescenceExportBlock(F.fitFluorescence(session),{layer_height_mm:lh,q_source:qSource()});
-  if(flb)material.fluorescence=flb;
   let zipName=fileBase(session)+'.zip';
   if(session.u1){const slug=s=>String(s||'').replace(/[^a-zA-Z0-9_-]+/g,'-').replace(/^-|-$/g,'');const tail=session.u1.card_uid?session.u1.card_uid.slice(-6):session.id;
     zipName=fileBase(session)+'-U1CH'+(session.u1.channel+1)+(session.u1.card_uid?'-'+slug(tail):'')+'.zip';}
-  if(bf)zipName=zipName.replace(/\.zip$/,'-spectral.zip');
-  return {brand,name,material,stage,forced,qualityReasons,zipName,id:session.id,spectral:!!bf};
+  return {brand,name,material,stage,forced,qualityReasons,zipName,id:session.id};
 }
-/* Spectral export needs both strips (per-band ladders on white and black). */
-const spectralReady=()=>!!(fitResult&&!fitResult.only&&F.bandFit(session));
-function exportZip(spectral=false){
+function exportZip(){
   if(!fitResult)return null;
-  const it=luminaItem({spectral});
+  const it=luminaItem();
   if(it.forced&&!confirm(T('This fit failed quality checks. Export anyway?\n','此拟合未通过质量检查。仍要导出吗？\n')+it.qualityReasons.join('\n')))return null;
   const {dir,bytes}=luminaBundleZip({brand:it.brand,name:it.name,material:it.material,stage:it.stage});
   download(bytes,it.zipName,'application/zip');
@@ -465,12 +447,11 @@ function renderHeader(){
   if(dev&&!dev.sensor_ok)msg=T('The colour sensor does not respond. Unplug the probe and plug it in again.','颜色传感器无响应。请拔掉探头电源后重新插上。');
   b.innerHTML=msg?'<div class="wrap" style="padding-bottom:0"><div class="note bad">'+esc(msg)+'</div></div>':'';
 }
-function qSource(){return dev&&dev.reconstruction&&dev.reconstruction!=='built-in'?'per-unit':'built-in';}
 async function pollStatus(){
   try{dev=await api('/api/status');}catch{dev=null;}
   if(dev&&buttonSeen===null)buttonSeen={...dev.button};
   else if(dev&&buttonSeen&&!busy){const ds=dev.button.short-buttonSeen.short,dl=dev.button.long-buttonSeen.long;buttonSeen={...dev.button};
-    void dl;if(document.hidden&&store.get('fs-bg-ignore',true)!==false)return;if(ds>0&&route().view==='measure'&&session)runStep();else if(ds>0&&route().view==='result'){const b=$('fGo');if(b&&!b.disabled)b.click();}}
+    void dl;if(document.hidden&&store.get('fs-bg-ignore',true)!==false)return;if(ds>0&&route().view==='measure'&&session)runStep();}
   renderHeader();
   const r=route();if(!busy&&(r.view==='measure'||r.view==='device'))refreshLive();
 }
@@ -729,7 +710,7 @@ function refreshLive(force){
   if(live.querySelector('#pClose')&&!force)return;
   const r=lastReading,bc=['#6A4BD8','#3D5AFE','#2B8BD8','#00B3A4','#5DBB4A','#E0B200','#F07A2E','#E0442F'];
   let bars='<span class="muted small">'+T('No reading yet in this visit.','本次还没有读数。')+'</span>';
-  if(r){const v=F.entryR8(r.entry,session),mx=Math.max(0.05,...v);bars='<div class="bars">'+v.map((x,i)=>'<div><i style="height:'+Math.max(2,Math.round(100*Math.max(0,x)/mx))+'%;background:'+bc[i]+'"></i><span>F'+(i+1)+'</span></div>').join('')+'</div>';}
+  if(r){const v=F.entryR8(r.entry,session),mx=Math.max(0.05,...v);bars='<div class="bars">'+v.map((x,i)=>'<div><i style="height:'+Math.max(2,Math.round(100*Math.max(0,x)/mx))+'%;background:'+bc[i]+'"></i><span>'+(i+1)+'</span></div>').join('')+'</div>';}
   const kv=[];
   if(r&&r.entry.sd&&r.entry.lit){const idx=[0,1,2,3,6,7,8,9];const rel=Math.max(...idx.map(c=>(r.entry.sd[c]||0)/Math.max(1,(r.entry.lit[c]-r.entry.dark[c]))));kv.push([T('Noise','噪声'),(rel*100).toFixed(1)+' % · '+(rel<0.01?T('good','良好'):T('high','偏高'))]);}
   if(r)kv.push([T('Light leak','漏光'),r.entry.leak?T('yes — check the seal','有——检查密封'):T('none','无')]);
@@ -738,9 +719,7 @@ function refreshLive(force){
 }
 async function calibrate(){
   if(busy)return;busy=true;lastMsg='<span class="muted">'+T('Measuring the white reference…','正在测量白参考……')+'</span>';if(route().view==='measure'&&session)renderMeasure();
-  const sel=$('wRef'),ref=sel?sel.value:'dock';
-  const body=ref==='grey'?{ref:'grey',rho:0.93}:ref==='strip'?{ref:'strip',rho:(dev&&dev.rho_strip)||0.74}:{ref:'dock'};
-  try{await post('/api/cal',body);lastMsg='<span class="ok">'+T('White reference taken.','白参考已完成。')+'</span>';}
+  try{await post('/api/cal',{ref:'dock'});lastMsg='<span class="ok">'+T('White reference taken.','白参考已完成。')+'</span>';}
   catch(e){lastMsg='<span class="bad">'+T('White reference failed: ','白参考失败：')+esc(e.message)+'</span>';}
   busy=false;await pollStatus();if(route().view==='measure'&&session)renderMeasure();
 }
@@ -780,11 +759,10 @@ function bandChart(){
   const cw=patchesOf('white'),cb=patchesOf('black');
   const lines=[[patchR8('white',cw[cw.length-1].id),'#3D5AFE',T('thickest, on white','最厚 · 白底')],[patchR8('black',cb[cb.length-1].id),'#121417',T('thickest, on black','最厚 · 黑底')]].filter(x=>x[0]);
   if(!lines.length)return '';
-  const W=760,H=220,x0=52,x1=W-16,y0=14,y1=H-34,C=[415,445,480,515,555,590,630,680],X=w=>x0+(w-400)/(700-400)*(x1-x0),ymax=Math.max(0.2,...lines.flatMap(l=>l[0]))*1.1,Y=v=>y1-(Math.max(0,v)/ymax)*(y1-y0);
-  let s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'" role="img" aria-label="'+T('Reflectance in the eight sensor bands','8 个传感器波段的反射率')+'"><rect x="'+x0+'" y="'+y0+'" width="'+(x1-x0)+'" height="'+(y1-y0)+'" fill="#FAFAFB"/>';
+  const W=760,H=220,x0=52,x1=W-16,y0=14,y1=H-34,C=[1,2,3,4,5,6,7,8],X=w=>x0+(w-.5)/8*(x1-x0),ymax=Math.max(0.2,...lines.flatMap(l=>l[0]))*1.1,Y=v=>y1-(Math.max(0,v)/ymax)*(y1-y0);
+  let s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'" role="img" aria-label="'+T('Reflectance in the eight bands','8 个波段的反射率')+'"><rect x="'+x0+'" y="'+y0+'" width="'+(x1-x0)+'" height="'+(y1-y0)+'" fill="#FAFAFB"/>';
   for(let i=0;i<=4;i++){const v=ymax*i/4;s+='<path d="M'+x0+' '+Y(v)+'H'+x1+'" stroke="#E8EAED"/><text x="'+(x0-8)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="11" fill="#555B66">'+v.toFixed(2)+'</text>';}
-  C.forEach((w,i)=>{s+='<text x="'+X(w)+'" y="'+(H-14)+'" text-anchor="middle" font-size="11" fill="#555B66">F'+(i+1)+'</text>';});
-  s+='<text x="'+x0+'" y="'+(H-1)+'" font-size="11" fill="#555B66">400 nm</text><text x="'+x1+'" y="'+(H-1)+'" text-anchor="end" font-size="11" fill="#555B66">700 nm</text>';
+  C.forEach((w,i)=>{s+='<text x="'+X(w)+'" y="'+(H-14)+'" text-anchor="middle" font-size="11" fill="#555B66">'+(i+1)+'</text>';});
   for(const [v,c] of lines){s+='<polyline fill="none" stroke="'+c+'" stroke-width="2.5" points="'+v.map((y,i)=>X(C[i])+','+Y(y)).join(' ')+'"/>'+v.map((y,i)=>'<circle cx="'+X(C[i])+'" cy="'+Y(y)+'" r="4" fill="'+c+'"/>').join('');}
   return s+'</svg><div class="row small muted">'+lines.map(l=>'<span><span style="display:inline-block;width:14px;height:3px;background:'+l[1]+';vertical-align:middle"></span> '+esc(l[2])+'</span>').join('')+'</div>';
 }
@@ -818,110 +796,28 @@ function viewResult(){
   const de=S.ids.map((id,i)=>{const mw=[0,1,2].map(c=>F.modelValue(fr.fit[c].E,fr.fit[c].k,fr.fit[c].C0_white,tw[i])),mb=[0,1,2].map(c=>F.modelValue(fr.fit[c].E,fr.fit[c].k,fr.fit[c].C0_black,tb[i]));return [F.deltaE00Rgb(fr.white[i],mw),F.deltaE00Rgb(fr.black[i],mb)];});
   const cls=x=>x>2?' class="bad"':x>1?' class="warn"':'';
   const notes=fr.warnings.map(warnText);
-  if(fr.hump&&fr.hump.length)notes.push(T(fr.hump.map(c=>'RGB'[c]).join('')+' reads above the bare base on the white strip, but no sensor band does: this is how a saturated red / orange converts to sRGB, not fluorescence. That channel is fitted from the black strip; nothing to do.',fr.hump.map(c=>'RGB'[c]).join('')+' 在白底条上高过裸底板，但传感器各波段都没有高过——这是饱和红、橙色换算到 sRGB 的效果，不是荧光。这个通道改用黑底条拟合，不用处理。'));
   if(fr.quality.overall==='fail'){const failing=['E_hard_limit','rmse_over_0.05','fewer_than_2_finite_points'],seen=new Set();
     fr.quality.channels.forEach((q,c)=>q.reasons.filter(x=>failing.includes(x)).forEach(x=>{if(!seen.has(x)){seen.add(x);notes.unshift(T('Needs checking ('+'RGB'[c]+'): ','需检查（'+'RGB'[c]+'）：')+reasonText(x));}}));}if(fr.only)notes.unshift(fr.only==='black'?T('Black strip only: the white base is taken as the filament itself.','只测了黑底条：白底按耗材本身处理。'):T('White strip only: the black base is taken as the filament itself.','只测了白底条：黑底按耗材本身处理。'));
   fr.quality.channels.forEach((q,c)=>{if(q.reasons.includes('channel_dark'))notes.push(T('RGB'[c]+' ≈ 0: the filament has almost no '+['red','green','blue'][c]+' — the colour is more saturated than sRGB can show, so E is 0. This is a real result, not a failed fit.','RGB'[c]+' ≈ 0：耗材几乎不含'+['红','绿','蓝'][c]+'色——颜色比 sRGB 能表示的更饱和，所以 E 为 0。这是真实结果，不是拟合失败。'));
     if(q.reasons.includes('channel_bright'))notes.push(T('RGB'[c]+' > 1: this fluorescent filament sends back more '+['red','green','blue'][c]+' than a white (it reads '+fr.black[fr.black.length-1][c].toFixed(2)+' at '+maxT()+' mm on black). E is capped at 1 because Lumina cannot go higher. Real result, not a failed fit.','RGB'[c]+' > 1：这种荧光耗材发回的'+['红','绿','蓝'][c]+'光比白板还多（黑底 '+maxT()+' mm 处读数 '+fr.black[fr.black.length-1][c].toFixed(2)+'）。Lumina 的 E 最高只能到 1，所以封顶为 1。这是真实结果，不是拟合失败。'));
-    if(q.reasons.includes('k_from_bands'))notes.push(T('RGB'[c]+': this saturated colour reads below zero in '+'RGB'[c]+' on some patches, so k comes from the sensor bands (k '+fr.fit[c].k.toFixed(1)+' instead of '+fr.fit[c].k_joint.toFixed(1)+'). Thin layers of it let more '+['red','green','blue'][c]+' through than the RGB numbers suggest.','RGB'[c]+'：这种饱和色在部分色块上 '+'RGB'[c]+' 读数低于 0，所以 k 改由传感器波段求得（k '+fr.fit[c].k.toFixed(1)+'，原为 '+fr.fit[c].k_joint.toFixed(1)+'）。薄层透过的'+['红','绿','蓝'][c]+'光比 RGB 数字看上去的多。'));
     if(q.reasons.includes('out_of_gamut'))notes.push(T('RGB'[c]+': this colour is more saturated than sRGB can show, so the '+'RGB'[c]+' fit can only approximate it. Thick areas print as predicted; thin layers can be a little off.','RGB'[c]+'：这个颜色比 sRGB 能表示的更饱和，'+'RGB'[c]+' 只能近似拟合。厚的地方颜色准确，薄层会有一点偏差。'));});
   const swDe=sw?F.deltaE00Rgb(fr.E.map(x=>Math.min(1,Math.max(0,x))),sw.linear.map(x=>Math.min(1,Math.max(0,x)))):null;
   if(sw&&swDe>3)notes.push(T('Still translucent at 3 mm: the solid swatch reading is affected by the track floor; use the fitted E (ΔE00 '+swDe.toFixed(1)+').','3 mm 仍透光：本色块读数受滑轨底面影响，以拟合的 E 为准（ΔE00 '+swDe.toFixed(1)+'）。'));
   v.innerHTML='<div class="wrap stack" style="gap:20px">'+head(failed?null:fr.hex,badge)+'<div class="cols"><div class="main stack" style="gap:20px"><div class="cols">'
-   +'<section class="card stack" style="flex:1 1 340px"><h2>'+T('Lumina parameters','Lumina 参数')+'</h2><table class="mono"><thead><tr><th></th><th>E</th><th>k (1/mm)</th><th>'+T('per layer','单层透光')+'</th><th>'+T('fit','拟合')+'</th></tr></thead><tbody>'+[0,1,2].map(c=>'<tr><td>'+'RGB'[c]+'</td><td>'+fr.E[c].toFixed(4)+'</td><td>'+fr.k[c].toFixed(2)+'</td><td>'+(tl[c]*100).toFixed(1)+' %</td><td><span class="badge '+fr.quality.channels[c].status+'">'+statusText(fr.quality.channels[c].status)+'</span></td></tr>').join('')+'</tbody></table><span class="muted small">'+T('C0 white ','C0 白 ')+F.rgbHex(S.white[0])+' · '+T('black ','黑 ')+F.rgbHex(S.black[0])+' · '+esc(F.RECONSTRUCTION_INFO.version)+'</span>'+(fr.quality.channels.some(q=>q.reasons.length)?'<details><summary class="small muted" style="cursor:pointer">'+T('Why','原因')+'</summary><ul class="small" style="margin:6px 0 0;padding-left:18px">'+fr.quality.channels.flatMap((q,c)=>q.reasons.map(x=>'<li>'+'RGB'[c]+'：'+esc(reasonText(x))+'</li>')).join('')+'</ul></details>':'')+'</section>'
+   +'<section class="card stack" style="flex:1 1 340px"><h2>'+T('Lumina parameters','Lumina 参数')+'</h2><table class="mono"><thead><tr><th></th><th>E</th><th>k (1/mm)</th><th>'+T('per layer','单层透光')+'</th><th>'+T('fit','拟合')+'</th></tr></thead><tbody>'+[0,1,2].map(c=>'<tr><td>'+'RGB'[c]+'</td><td>'+fr.E[c].toFixed(4)+'</td><td>'+fr.k[c].toFixed(2)+'</td><td>'+(tl[c]*100).toFixed(1)+' %</td><td><span class="badge '+fr.quality.channels[c].status+'">'+statusText(fr.quality.channels[c].status)+'</span></td></tr>').join('')+'</tbody></table><span class="muted small">'+T('C0 white ','C0 白 ')+F.rgbHex(S.white[0])+' · '+T('black ','黑 ')+F.rgbHex(S.black[0])+'</span>'+(fr.quality.channels.some(q=>q.reasons.length)?'<details><summary class="small muted" style="cursor:pointer">'+T('Why','原因')+'</summary><ul class="small" style="margin:6px 0 0;padding-left:18px">'+fr.quality.channels.flatMap((q,c)=>q.reasons.map(x=>'<li>'+'RGB'[c]+'：'+esc(reasonText(x))+'</li>')).join('')+'</ul></details>':'')+'</section>'
    +'<section class="card stack" style="flex:1 1 340px"><h2>'+T('Colour','颜色')+'</h2><div class="row"><span class="sw'+(failed?' unreliable':'')+'" style="width:56px;height:56px;'+(failed?'':'background:'+fr.hex)+'"></span><div><div class="mono" style="font-size:18px">'+(failed?T('unreliable','不可靠'):fr.hex)+'</div><div class="muted small">'+T('own colour E, sRGB','耗材本色 E（sRGB）')+'</div></div></div>'+(sw?'<div class="row small"><span class="sw" style="width:22px;height:22px;background:'+sw.hex+'"></span><span>'+T('Solid swatch 3 mm ','本色块 3 mm ')+'<span class="mono">'+sw.hex+'</span> · Lab '+sw.lab.map(x=>x.toFixed(1)).join(', ')+' · ΔE00 '+swDe.toFixed(1)+'</span></div>':'')+'<div class="row small"><span class="sw" style="width:22px;height:22px;background:'+F.rgbHex(S.white[S.white.length-1])+'"></span>'+T('thickest on white ','最厚 · 白底 ')+F.rgbHex(S.white[S.white.length-1])+'</div><div class="row small"><span class="sw" style="width:22px;height:22px;background:'+F.rgbHex(S.black[S.black.length-1])+'"></span>'+T('thickest on black ','最厚 · 黑底 ')+F.rgbHex(S.black[S.black.length-1])+'</div>'+((nom=>nom?'<div class="row small"><span class="sw" style="width:22px;height:22px;background:'+nom.hex+'"></span>'+T(nom.en+' nominal ',nom.zh+'标称 ')+esc(nom.name)+' '+nom.hex+(failed?'':' · ΔE00 '+F.deltaE00Rgb(fr.E.map(x=>Math.min(1,Math.max(0,x))),hexToLinear(nom.hex)).toFixed(1))+'</div><span class="muted small">'+T('From '+nom.en+'\'s colour table (a published value, not a measurement); a rough check only.','来自'+nom.zh+'官方色值表（宣传值，不是测量值），只作粗略对照。')+'</span>':'')(brandNominal(m)))+'</section></div>'
-   +'<section class="card stack"><div class="row" style="align-items:baseline"><h2>'+T('Reflectance by band','分波段反射率')+'</h2><span class="muted small">'+T('the eight sensor bands, 415–680 nm','传感器 8 个波段，415–680 nm')+'</span></div>'+bandChart()+'</section>'
-   +fluoCardHtml()
+   +'<section class="card stack"><div class="row" style="align-items:baseline"><h2>'+T('Reflectance by band','分波段反射率')+'</h2><span class="muted small">'+T('short to long wavelength','从短波到长波')+'</span></div>'+bandChart()+'</section>'
    +'<section class="card stack"><h2>'+T('Model vs. measured, per patch (ΔE00)','逐色块模型与实测对比（ΔE00）')+'</h2><div class="scroll"><table style="min-width:620px"><thead><tr><th></th>'+S.ids.map(id=>'<th class="mono">'+id+'</th>').join('')+'</tr></thead><tbody><tr><td>'+T('White base','白底')+'</td>'+de.map(x=>'<td'+cls(x[0])+'>'+x[0].toFixed(2)+'</td>').join('')+'</tr><tr><td>'+T('Black base','黑底')+'</td>'+de.map(x=>'<td'+cls(x[1])+'>'+x[1].toFixed(2)+'</td>').join('')+'</tr></tbody></table></div></section></div>'
-   +'<aside class="side stack" style="gap:20px"><section class="card dark stack"><h2>'+T('Send to','发送到')+'</h2><button class="primary big" id="rZip">'+T('Download Lumina material (.zip)','下载 Lumina 材料（.zip）')+'</button>'+(spectralReady()?'<button class="big" id="rZipS" style="background:transparent;color:#F4F5F7;border-color:#3B4048">'+T('Spectral data for Lumina (.zip)','光谱数据 Lumina 材料（.zip）')+' <span class="badge warn">'+T('experimental','实验性功能')+'</span></button><span class="small" style="color:#9AA0A8">'+T('Same material plus E/k per sensor band (F1–F8). Today\'s Lumina imports it like the normal download and ignores the band data; only the band-stacking build of Lumina uses it.','与上面的材料相同，另附每个传感器波段（F1–F8）的 E/k。现在的 Lumina 会像普通下载一样导入并忽略波段数据；只有波段叠色版 Lumina 会用到它。')+'</span>':'')+(session.u1&&intCfg.u1_host?'<button class="big" id="rU1" style="background:transparent;color:#F4F5F7;border-color:#3B4048">'+T('Save to U1 · CH','保存到 U1 · CH')+(session.u1.channel+1)+'</button>':'')+(intCfg.spoolman_url?'<button class="big" id="rSm" style="background:transparent;color:#F4F5F7;border-color:#3B4048">'+T('Sync to Spoolman','同步到 Spoolman')+'</button>':'')+'<div id="rMsg" class="small muted"></div></section>'
+   +'<aside class="side stack" style="gap:20px"><section class="card dark stack"><h2>'+T('Send to','发送到')+'</h2><button class="primary big" id="rZip">'+T('Download Lumina material (.zip)','下载 Lumina 材料（.zip）')+'</button>'+(session.u1&&intCfg.u1_host?'<button class="big" id="rU1" style="background:transparent;color:#F4F5F7;border-color:#3B4048">'+T('Save to U1 · CH','保存到 U1 · CH')+(session.u1.channel+1)+'</button>':'')+(intCfg.spoolman_url?'<button class="big" id="rSm" style="background:transparent;color:#F4F5F7;border-color:#3B4048">'+T('Sync to Spoolman','同步到 Spoolman')+'</button>':'')+'<div id="rMsg" class="small muted"></div></section>'
    +'<section class="card stack"><h2>'+T('Notes','说明')+'</h2>'+(notes.length?'<ul style="margin:0;padding-left:18px;color:var(--text2)" class="stack small">'+notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':'<span class="ok small">'+T('No warnings.','没有警告。')+'</span>')+'<div class="row"><button id="rRaw">'+T('Raw data (.json)','原始数据（.json）')+'</button><a href="#/measure/'+encodeURIComponent(session.id)+'" class="small">'+T('Re-measure patches','补测色块')+'</a><button id="rDel" class="link small" style="color:var(--badFg)">'+T('Delete','删除')+'</button></div></section></aside></div></div>';
   const msg=$('rMsg');
   $('rZip').onclick=()=>{const z=exportZip();if(z)msg.innerHTML='<span style="color:#7FE0D5">'+T('Saved ','已保存 ')+esc(z.zipName)+T('. In Lumina it shows as ','。在 Lumina 中显示为 ')+esc(z.dir)+'</span>';};
-  if($('rZipS'))$('rZipS').onclick=()=>{const z=exportZip(true);if(z)msg.innerHTML='<span style="color:#7FE0D5">'+T('Saved ','已保存 ')+esc(z.zipName)+T(' (experimental spectral data). In Lumina it shows as ','（实验性光谱数据）。在 Lumina 中显示为 ')+esc(z.dir)+'</span>';};
   if($('rU1'))$('rU1').onclick=()=>saveToPrinter(msg);
   if($('rSm'))$('rSm').onclick=()=>syncToSpoolman(msg);
   $('rRaw').onclick=exportRaw;
   bindRename();
-  bindFluo();
   $('rDel').onclick=async()=>{if(!confirm(T('Delete '+(m.name||session.id)+' and all its readings?','删除 '+(m.name||session.id)+' 及其全部读数？')))return;await api('/api/session/'+encodeURIComponent(session.id),{method:'DELETE'});store.del('fs-sum-'+session.id);session=null;location.hash='#/library';};
 }
-
-/* ---------- fluorescence pass ---------- */
-let fluoFocus=null;
-function fluoAnalysis(sub='white'){return F.fluoBands(session,sub);}
-const fluoSubs=()=>['white','black'].filter(sub=>F.cardFor(session,sub).patches.some(p=>readings(sub,p.id).length));
-const dockStored=()=>!!(dev&&dev.fluo_dock_white_id&&dev.fluo_dock_white_id===dev.white_id&&!dev.white_stale);
-function fluoNext(){const fl=session.fluo||{};if(fluoFocus)return fluoFocus;if(!fl.white&&!dockStored())return 'DOCK';
-  for(const sub of fluoSubs()){const got=(sub==='black'?fl.black_patches:fl.patches)||{},p=F.cardFor(session,sub).patches.find(p=>!got[p.id]);if(p)return sub+':'+p.id;}
-  return null;}
-function fluoTableHtml(an){
-  const f3=x=>x==null||!isFinite(x)?'—':x.toFixed(3),v=an.valid,cols=[7,8,9].map(c=>({c,n:'F'+(c-1)}));
-  return '<div class="scroll"><table class="mono small" data-fsub="'+an.sub+'"><thead><tr><th>'+T('Patch','色块')+'</th>'+cols.map(x=>'<th>R '+x.n+' W / '+T('red','红')+'</th>').join('')+cols.map(x=>'<th>e '+x.n+'</th>').join('')+'<th>'+T('UV shape','UV 形状')+' F6:F7:F8</th></tr></thead><tbody>'
-    +an.rows.map(r=>{const key=an.sub+':'+r.id;return '<tr data-fredo="'+key+'" title="'+T('Click to re-measure','点击重测')+'" style="cursor:pointer'+(fluoFocus===key?';outline:2px solid #FFD36B':'')+'"><td>'+r.id+(r.sat?' ⚠':'')+'</td>'+cols.map(x=>'<td>'+(v.includes(x.c)?f3(r.RW[x.c])+' / '+f3(r.RB[x.c]):'<span class="muted">'+f3(r.RW[x.c])+' / —</span>')+'</td>').join('')+cols.map(x=>{const est=v.includes(x.c)?null:r.uv_ok?r.e8[x.c-2]:null,val=v.includes(x.c)?r.e[x.c]:est;return '<td'+(val>0.03?' class="warn"':'')+'>'+(v.includes(x.c)?f3(r.e[x.c]):est!=null?'≈'+f3(est):'—')+'</td>';}).join('')+'<td>'+(r.ashape?r.ashape.map(x=>x.toFixed(2)).join(' : '):'—')+'</td></tr>';}).join('')+'</tbody></table></div>';
-}
-let fluoOpenFor=null;
-const fluoControl=()=>!(fitResult&&fitResult.fluorescent.length)&&!session.fluo;
-function fluoCardHtml(){
-  if(dev&&dev.fluo===false)return '';
-  if(fluoControl()&&fluoOpenFor!==session.id)return '<section class="card stack" id="fluoCard"><div class="row" style="align-items:baseline"><h2>'+T('Fluorescence (red + UV)','荧光测量（红光 + UV）')+'</h2><span class="badge">'+T('not fluorescent','未检测到荧光')+'</span><span style="flex:1"></span><button id="fOpen">'+T('Measure as a control','作为对照测量')+'</button></div><span class="muted small">'+T('Optional. On a non-fluorescent filament the emission should come out ≈ 0; what it shows instead is the measurement error (it sets the error floor). Both strips, about 3 s per patch (the dock reading comes from the white calibration).','可选。不荧光的耗材测出的荧光应该 ≈ 0，测出来的偏差就是测量误差（用来定误差底）。测两根梯度条，每个色块约 3 秒（停靠座读数在校白时已测好）。')+'</span></section>';
-  const nx=fluoNext(),an=fluoAnalysis('white'),ab=fluoAnalysis('black');
-  let h='<section class="card stack" id="fluoCard"><div class="row" style="align-items:baseline"><h2>'+T('Fluorescence (red + UV)','荧光测量（红光 + UV）')+'</h2>'+(fitResult&&!fitResult.fluorescent.length?'<span class="badge">'+T('control','对照')+'</span>':'')+'<span class="muted small">'+T('white-base, then black-base strip · shown only, the export is not changed yet','先白底条，再黑底条 · 仅显示，暂不改变导出值')+'</span></div>';
-  if(nx){const dock=nx==='DOCK',[sub,pid]=dock?[null,null]:nx.split(':');
-    h+='<div class="instr"><div class="big-id">'+(dock?'W':esc(pid))+'</div><div style="flex:1;min-width:240px"><div class="what">'+(dock?T('Probe on the white dock, then press the key','探头放到白色停靠座上，然后按按键'):sub==='black'?T('Black-base strip at '+pid+', then press the key','黑底梯度条推到 '+pid+'，然后按按键'):T('White-base strip at '+pid+', then press the key','白底梯度条推到 '+pid+'，然后按按键'))+'</div><div class="muted small">'+(dock?T('Red + UV on the dock. Normally taken with the white reference; needed here because the probe has none for the current white. The W white reference stays as it is.','停靠座上的红光 + UV 参考。平时校白时已顺带测好；当前白参考没有这份读数，所以这里补测一次。原来的白参考不变。'):T('Red, then UV, about 3 s.','依次点亮红光和 UV，约 3 秒。'))+(fluoFocus?' · '+T('re-measure, replaces the old reading','重测，替换旧读数'):'')+'</div></div><button class="primary big" id="fGo">'+T('Measure','测量')+'</button>'+(fluoFocus?'<button id="fCancel">'+T('Cancel','取消')+'</button>':'')+'</div>';}
-  const chk=F.fluoStripCheck(session);
-  if(chk.white==='swapped'&&chk.black==='swapped')h+='<div class="note" role="status">⚠ '+T('The two strips were measured the wrong way round: the white-base data reads like the black base and vice versa.','两根梯度条测反了：白底的数据读起来是黑底，黑底的读起来是白底。')+' <button id="fSwap">'+T('Swap white / black data','交换白底 / 黑底数据')+'</button></div>';
-  else if(chk.white==='swapped'||chk.black==='swapped')h+='<div class="note" role="status">⚠ '+(chk.white==='swapped'?T('The white-base P1 reads like the black base: put in the white-base strip and measure P1 again.','白底 P1 读起来像黑底：请换成白底梯度条，重测 P1。'):T('The black-base P1 reads like the white base: put in the black-base strip and measure P1 again.','黑底 P1 读起来像白底：请换成黑底梯度条，重测 P1。'))+'</div>';
-  if(an.rows.length||ab.rows.length){
-    const v=(an.rows.length?an:ab).valid;
-    if(an.rows.length)h+='<h3 style="margin:0;font-size:15px">'+T('White-base strip','白底梯度条')+'</h3>'+fluoTableHtml(an);
-    if(ab.rows.length)h+='<h3 style="margin:0;font-size:15px">'+T('Black-base strip','黑底梯度条')+'</h3>'+fluoTableHtml(ab);
-    h+='<span class="muted small">'+T('R under the W white vs. under red (true reflectance'+(an.scaled?', scaled so P1 of the white strip, the bare base, agrees':'')+'). e = W − red = light the dye emits, in reflectance units. Bands the red LED does not reach (F6'+(v.includes(9)?'':', F8')+'; F5 too, not shown) are estimated as e F7 × the UV emission shape (≈), after removing the base’s own UV signal (brighteners) seen through the layer.','R：白光下 / 红光下（真实反射率'+(an.scaled?'，已按白底条 P1 裸底板对齐':'')+'）。e = 白光 − 红光 = 染料发出的光（反射率单位）。红光照不到的波段（F6'+(v.includes(9)?'':'、F8')+'；还有未显示的 F5）按 e F7 × UV 发射形状推算（≈），UV 形状已扣除透过色层的底板自身 UV 信号（增白剂）。')+' '+T('Click a row to re-measure it.','点击一行可以重测。')+'</span>';
-    h+=fluoModelHtml();
-  }else if(an.white)h+='<span class="muted small">'+T('Red reference taken. Next: the white-base strip from P1.','红光参考已取。下一步：白底梯度条从 P1 开始。')+'</span>';
-  else h+='<span class="muted small">'+T('Fluorescence was detected from the strip. This pass lights the red LED (true reflectance in F6–F8, no excitation) and the UV LED (emission only) on each patch of both strips, so the emission can be separated from the colour.','从梯度条读数中检测到荧光。这一步在两根梯度条的每个色块上分别点亮红光（F6–F8 的真实反射率，不激发荧光）和 UV（只有发射光），把荧光和本色分开。')+'</span>';
-  return h+'<div id="fMsg" class="small"></div></section>';
-}
-function fluoModelHtml(){
-  if(!fitResult||fitResult.only)return '';
-  const m=F.fitFluorescence(session);
-  if(m.status!=='ok')return '';
-  const fr=fitResult,f4=x=>x.toFixed(4),em=m.emission,eb=m.emission_black,md=m.emission_model&&m.emission_model.a!=null?m.emission_model:null,bnd=e=>e.a_at_bound==='hi'?'≥ ':e.a_at_bound==='lo'?'≤ ':'',aTxt=e=>e.a==null?'—':bnd(e)+e.a.toFixed(1)+' /mm';
-  const perUnit=qSource()==='per-unit';
-  const why={black_carries_emission:T('the thickest patch on white is now darker than on black (','白底最厚色块现在比黑底更暗（')+'%'+T('): the black strip still carries emission',')：黑底条仍带荧光'),
-    black_pass_missing:T('no red + UV pass on the black strip yet: the black ladder is used as measured, so E_true still contains its emission','黑底条还没做红光 + UV：黑底按原始读数用，E_true 里仍含黑底的荧光'),
-    brightener_unscaled:T('only one W strip: the base UV signal is subtracted in full, not scaled by the layer','只有一根 W 梯度条：底板 UV 信号按全量扣除，没有按色层透光缩放'),
-    uv_weak:T('UV signal weak on % patches (white / black): no UV-estimated bands there, red bands only — expected for a non-fluorescent filament','% 个色块（白底 / 黑底）UV 信号弱：这些色块不推算 UV 波段，只用红光波段——不荧光的耗材本来就这样'),
-    a_at_bound_hi:T('white base: emission saturated after the first layer, a is a lower bound (fine at this layer height)','白底：第一层后荧光已饱和，a 只是下限（在这个层高下够用）'),
-    a_black_at_bound_hi:T('black base: a is a lower bound','黑底：a 只是下限'),a_at_bound_lo:T('a at its lower limit','a 落在下限'),a_black_at_bound_lo:T('black base: a at its lower limit','黑底：a 落在下限')};
-  const notes=m.warnings.map(x=>{const [k,ch]=x.split(':');return (why[k]||x).replace('%',ch||'');});
-  return '<div class="stack" style="gap:8px;margin-top:6px"><h3 style="margin:0;font-size:15px">'+T('Emission model','荧光模型')+' <span class="badge '+(m.fluorescent?'warn':'ok')+'">'+(m.fluorescent?T('fluorescent','荧光'):T('below 3 × error floor','低于 3 倍误差底'))+'</span>'+(m.fluorescent_bands.length?' <span class="muted small">'+T('bands ','波段 ')+m.fluorescent_bands.join(' ')+'</span>':'')+'</h3>'
-   +'<div class="scroll"><table class="mono small"><thead><tr><th></th><th>E (W)</th><th>k (W)</th><th>E_true</th><th>k_true</th><th>'+T('e_inf white','e_inf 白底')+'</th><th>'+T('e_inf black','e_inf 黑底')+'</th></tr></thead><tbody>'
-   +[0,1,2].map(c=>'<tr><td>'+'RGB'[c]+'</td><td>'+f4(fr.E[c])+'</td><td>'+fr.k[c].toFixed(2)+'</td><td>'+f4(m.E_true[c])+'</td><td>'+m.k_true[c].toFixed(2)+'</td><td>'+f4(md?md.e_inf_white[c]:em.e_inf[c])+'</td><td>'+(md?f4(md.e_inf_black[c]):eb?f4(eb.e_inf[c]):'—')+'</td></tr>').join('')+'</tbody></table></div>'
-   +(md?'<span class="muted small mono">'+T('stack model (both ladders, what Lumina uses): a = ','叠层模型（两根梯度条一起拟合，Lumina 用这组）：a = ')+aTxt(md)+' · rmse '+md.rmse.toFixed(4)+(md.black_target==='colour_residual'?T(' · black from the ladder (no black red + UV pass)',' · 黑底取自梯度条（黑底没做红光 + UV）'):'')+'</span>':'')
-   +'<span class="muted small mono">'+(md?T('measured per strip: ','逐条实测：')+'e_inf,R '+T('white','白底')+' '+f4(em.e_inf[0])+(eb?' / '+T('black','黑底')+' '+f4(eb.e_inf[0]):'')+' · ':'')+'a '+T('white','白底')+' = '+aTxt(em)+(eb?' · a '+T('black','黑底')+' = '+aTxt(eb)+' · e_inf,R '+T('black / white','黑/白')+' = '+(m.black_over_white==null?'—':m.black_over_white.toFixed(2)):'')+' · a / k_true,G = '+(m.a_over_kG==null?'—':m.a_over_kG.toFixed(2))+' · e(t) rmse '+em.rmse.toFixed(4)+' · '+T('fit ','拟合 ')+m.quality.overall+' · '+T('error floor ','误差底 ')+m.error_floor[0]+' ('+T('provisional','暂定')+')</span>'
-   +'<span class="muted small mono">'+T('red calibration ','红光标定 ')+(m.bands.red_cal==='two-point'?T('two-point (white + black P1), offset ','两点（白底 + 黑底 P1），偏移 ')+(m.bands.red_offset[8]||0).toFixed(3):T('one-point (white P1)','单点（白底 P1）'))+' · Q '+esc(m.q)+' ('+(perUnit?T('per-unit','本机 Q'):T('built-in','内置'))+')</span>'
-   +(m.fluorescent?'<span class="small"><span class="badge ok">'+T('in the export','随导出')+'</span> '+T('The Lumina ZIP carries this as an extra "fluorescence" block in material.json; E/k stay as they are, so today\'s Lumina reads the material exactly as before.','Lumina ZIP 会在 material.json 里附带一个 "fluorescence" 块；E/k 不变，现在的 Lumina 读到的材料和以前完全一样。')+'</span>':'')
-   +'<span class="muted small">'+T('E (W) / k (W) are what the export contains today (unchanged). E_true / k_true: both strips with their measured emission removed, joint fit. e_inf white / black, a: the stack model Lumina runs (per layer, e_inf interpolated by the colour under the layer), fitted to both ladders; the per-strip curves are shown for reference. Calibrate at the layer height you print with: a only has to be right at multiples of it.','E (W) / k (W) 是现在导出的值（不变）。E_true / k_true：两根梯度条都扣除实测荧光后联合拟合。e_inf 白底 / 黑底、a：Lumina 实际运行的叠层模型（逐层计算，e_inf 按这一层下面的颜色插值），用两根梯度条一起拟合；逐条实测曲线仅供参考。请用你打印的层高校准：a 只需在该层高的整数倍上准确。')+'</span>'
-   +(notes.length?'<ul class="small" style="margin:0;padding-left:18px">'+notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':'')+'</div>';
-}
-function bindFluo(){
-  const card=$('fluoCard');if(!card)return;
-  if($('fOpen'))$('fOpen').onclick=()=>{fluoOpenFor=session.id;rerenderFluo();};
-  if($('fSwap'))$('fSwap').onclick=async()=>{if(busy)return;busy=true;try{const x=await post('/api/session/'+encodeURIComponent(session.id)+'/fluo_swap',{});session.fluo=x.fluo;}catch(e){$('fMsg').innerHTML='<span class="bad">'+esc(e.message)+'</span>';}busy=false;rerenderFluo();};
-  if($('fGo'))$('fGo').onclick=async()=>{if(busy)return;busy=true;$('fGo').disabled=true;const key=fluoNext(),[sub,patch]=key==='DOCK'?['white','DOCK']:key.split(':');
-    if(key!=='DOCK'&&!(session.fluo&&session.fluo.white)){
-      /* first patch of the pass: store the dock reading taken at the white calibration into the session */
-      try{const d=await post('/api/session/'+encodeURIComponent(session.id)+'/fluo',{patch:'DOCK',substrate:'white',reuse:true});session.fluo=session.fluo||{version:1};session.fluo.white=d.entry;if(d.whites)session.whites=d.whites;}
-      catch(e){if(dev)dev.fluo_dock_white_id=0;busy=false;rerenderFluo();$('fMsg').innerHTML='<span class="muted">'+T('The white reference changed: take the dock reading once, then continue.','白参考已更换：请先在停靠座上测一次，再继续。')+'</span>';return;}}
-    try{const x=await post('/api/session/'+encodeURIComponent(session.id)+'/fluo',{patch,substrate:sub});session.fluo=session.fluo||{version:1};if(x.whites)session.whites=x.whites;
-      if(patch==='DOCK')session.fluo.white=x.entry;else{const k=sub==='black'?'black_patches':'patches';session.fluo[k]=session.fluo[k]||{};session.fluo[k][patch]=x.entry;}if(fluoFocus===key)fluoFocus=null;
-      if(patch==='P1'&&key!=='DOCK'){const c=F.fluoStripCheck(session),other=sub==='white'?'black':'white';if(c[sub]==='swapped'&&c[other]!=='swapped')fluoFocus=key;}}
-    catch(e){busy=false;if(e.code==='NOTFOUND'){session=null;location.hash='#/library';return;}$('fMsg').innerHTML='<span class="bad">'+esc(e.message)+'</span>';$('fGo').disabled=false;return;}
-    busy=false;rerenderFluo();};
-  if($('fCancel'))$('fCancel').onclick=()=>{fluoFocus=null;rerenderFluo();};
-  card.querySelectorAll('[data-fredo]').forEach(el=>el.onclick=()=>{if(busy)return;fluoFocus=el.dataset.fredo;rerenderFluo();});
-}
-function rerenderFluo(){const c=$('fluoCard');if(!c)return;const t=document.createElement('div');t.innerHTML=fluoCardHtml();c.replaceWith(t.firstElementChild);bindFluo();}
 
 /* ---------- device ---------- */
 const met=(k,v)=>'<div class="met"><span class="k">'+esc(k)+'</span><span class="v">'+esc(v)+'</span></div>';
@@ -931,7 +827,7 @@ function viewDevice(){
   v.innerHTML='<div class="wrap stack" style="gap:20px"><h1>'+T('Device','设备')+'</h1><div class="grid3">'
    +'<section class="card stack"><h2>'+T('Network','网络')+'</h2><dl class="kv" id="dNet"></dl><div class="row"><button id="dWifi">'+T('Change Wi-Fi','更换 Wi-Fi')+'</button><button id="dForget">'+T('Forget Wi-Fi','忘记 Wi-Fi')+'</button></div></section>'
    +'<section class="card stack"><h2>'+T('Integrations','联动')+'</h2><label class="stack" style="gap:6px"><span class="muted small">'+T('Snapmaker U1 address','Snapmaker U1 地址')+'</span><div class="row" style="flex-wrap:nowrap"><input id="iHost" style="flex:1" placeholder="192.168.1.50"><input id="iPort" type="number" min="1" max="65535" style="width:80px" aria-label="Port"><button id="iFind">'+T('Find','查找')+'</button></div></label><label class="stack" style="gap:6px"><span class="muted small">'+T('Moonraker API key (only if set on the printer)','Moonraker API key（打印机设置了才需要）')+'</span><input id="iKey" type="password"></label><label class="stack" style="gap:6px"><span class="muted small">'+T('Spoolman URL (optional)','Spoolman 地址（可选）')+'</span><input id="iSm" placeholder="http://192.168.1.20:7912"></label><div class="row"><button class="primary" id="iSave">'+T('Save','保存')+'</button><button id="iTest">'+T('Test U1','测试 U1')+'</button><span id="iMsg" class="small"></span></div></section>'
-   +'<section class="card stack"><h2>'+T('White reference','白参考')+'</h2><p style="margin:0;color:var(--text2)">'+T('Taken on the dock. Renewed before a measurement when it is older than 8 h or the LED moved more than 3 °C.','在停靠座上取。测量前若超过 8 小时或 LED 温度变化超过 3 °C，会提示重新取。')+'</p><dl class="kv" id="dWhite"></dl><div class="row"><button id="dCal">'+T('Take white reference now','立即取白参考')+'</button><span id="dCalMsg" class="small"></span></div><details><summary class="muted small" style="cursor:pointer">'+T('Other white reference','其他白参考')+'</summary><div class="row" style="margin-top:10px"><select id="wRef"><option value="dock">'+T('Dock tile (factory ρ)','停靠座白片（出厂 ρ）')+'</option><option value="strip">'+T('Strip P1 in the track','滑轨中的梯度条 P1')+'</option><option value="grey">'+T('Grey card step 1 (ρ 0.93)','灰卡第 1 阶（ρ 0.93）')+'</option></select></div></details></section>'
+   +'<section class="card stack"><h2>'+T('White reference','白参考')+'</h2><p style="margin:0;color:var(--text2)">'+T('Taken on the dock. Renewed before a measurement when it is older than 8 h or the LED moved more than 3 °C.','在停靠座上取。测量前若超过 8 小时或 LED 温度变化超过 3 °C，会提示重新取。')+'</p><dl class="kv" id="dWhite"></dl><div class="row"><button id="dCal">'+T('Take white reference now','立即取白参考')+'</button><span id="dCalMsg" class="small"></span></div></section>'
    +'<section class="card stack"><h2>'+T('Health','运行状态')+'</h2><div class="metgrid" id="dHealth"></div><span class="muted small">'+T('A low LED supply during a measurement shows a warning at the top.','测量时 LED 供电偏低，页面顶部会显示提示。')+'</span></section>'
    +'<section class="card stack"><h2>'+T('Data','数据')+'</h2><p style="margin:0;color:var(--text2)">'+T('Measurements are stored on the probe.','测量数据保存在探头里。')+'</p><label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" id="dAutoSum"><span>'+T('Auto-compute uncached filaments in library','打开耗材库时自动后台计算未缓存耗材')+'</span></label><span class="muted small">'+T('Off by default to keep browsing fast.','默认关闭以保证浏览流畅。')+'</span><label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" id="dBootAnim"><span>'+T('OLED boot animation','开机动画')+'</span></label><label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" id="dBgIgnore"><span>'+T('Ignore probe button when tab is in background','标签页在后台时不响应实体按键')+'</span></label><span class="muted small">'+T('On by default so hidden tabs do not trigger extra measurements.','默认开启，防止后台标签页误触发额外测量。')+'</span><div class="row"><button id="dExport">'+T('Export all measurements (.json)','导出全部测量（.json）')+'</button><span id="dExportMsg" class="small muted"></span></div></section>'
    +'<section class="card stack"><h2>'+T('Print cards','打印色卡')+'</h2><p style="margin:0;color:var(--text2)">'+T('Solid swatch 3 mm (76 × 30 × 3.0 mm, single material, 0.08 mm layer & first layer).','本色块 3 mm（76 × 30 × 3.0 mm，单耗材，层高与首层 0.08 mm）。')+'</p><div class="row"><button id="dSwatch3mf">'+T('Solid swatch 3 mm (.3mf)','本色块 3 mm (.3mf)')+'</button><a href="#/cards" class="small">'+T('All cards','全部色卡')+'</a></div></section>'
@@ -944,7 +840,7 @@ function viewDevice(){
   $('iFind').onclick=async()=>{$('iMsg').textContent=T('Searching…','搜索中…');try{const r=await proxyCall(()=>api('/api/u1/discover'));const hs=r.hosts||[];if(!hs.length){$('iMsg').textContent=T('No printer found. Enter its IP address.','未找到打印机，请手动输入 IP。');return;}$('iMsg').innerHTML=hs.map((h,i)=>'<button class="link" data-i="'+i+'">'+esc(h.name||h.ip)+' ('+esc(h.ip)+')</button>').join(' ');$('iMsg').querySelectorAll('button').forEach(b=>b.onclick=()=>{const h=hs[+b.dataset.i];$('iHost').value=h.ip;$('iPort').value=h.port||80;});}catch(e){$('iMsg').innerHTML='<span class="bad">'+esc(e.message)+'</span>';}};
   $('dWifi').onclick=()=>{location.hash='#/wifi';};
   $('dForget').onclick=async()=>{if(!confirm(T('Forget the saved Wi-Fi? The probe stays reachable on its own hotspot.','忘记已保存的 Wi-Fi？探头仍可通过自己的热点访问。')))return;try{await post('/api/wifi/forget',{});await pollStatus();fillDevice();}catch(e){alert(e.message);}};
-  $('dCal').onclick=async()=>{$('dCalMsg').textContent=T('Measuring…','测量中…');const ref=$('wRef').value;try{await post('/api/cal',ref==='grey'?{ref:'grey',rho:0.93}:ref==='strip'?{ref:'strip',rho:(dev&&dev.rho_strip)||0.74}:{ref:'dock'});$('dCalMsg').innerHTML='<span class="ok">'+T('Done.','完成。')+'</span>';await pollStatus();fillDevice();}catch(e){$('dCalMsg').innerHTML='<span class="bad">'+esc(e.message)+'</span>';}};
+  $('dCal').onclick=async()=>{$('dCalMsg').textContent=T('Measuring…','测量中…');try{await post('/api/cal',{ref:'dock'});$('dCalMsg').innerHTML='<span class="ok">'+T('Done.','完成。')+'</span>';await pollStatus();fillDevice();}catch(e){$('dCalMsg').innerHTML='<span class="bad">'+esc(e.message)+'</span>';}};
   $('dExport').onclick=async()=>{$('dExportMsg').textContent=T('Collecting…','收集中…');try{const list=(await api('/api/sessions')).sessions||[];const all=[];for(const s of list)all.push(await api('/api/session/'+encodeURIComponent(s.id)));download(JSON.stringify({exported_at:new Date().toISOString(),sessions:all},null,1),'kolvum-all-'+new Date().toISOString().slice(0,16).replace(/[-:]/g,'').replace('T','-')+'.json','application/json');$('dExportMsg').textContent=all.length+T(' measurements',' 条测量');}catch(e){$('dExportMsg').innerHTML='<span class="bad">'+esc(e.message)+'</span>';}};
   $('dAutoSum').onchange=async()=>{const cb=$('dAutoSum'),on=cb.checked;cb.disabled=true;try{const r=await post('/api/settings',{auto_summarize:on});if(dev)dev.auto_summarize=!!r.auto_summarize;}catch(e){cb.checked=!on;alert(e.message);}finally{cb.disabled=false;}};
   $('dBootAnim').onchange=async()=>{const cb=$('dBootAnim'),on=cb.checked;cb.disabled=true;try{const r=await post('/api/settings',{boot_anim:on});if(dev)dev.boot_anim=!!r.boot_anim;}catch(e){cb.checked=!on;alert(e.message);}finally{cb.disabled=false;}};
@@ -966,9 +862,9 @@ function fillDevice(){
   if($('dBootAnim')&&!$('dBootAnim').disabled)$('dBootAnim').checked=d.boot_anim!==false;
   $('dNet').innerHTML='<dt>'+T('Home Wi-Fi','家庭 Wi-Fi')+'</dt><dd>'+(d.wifi_connected?esc(d.sta_ssid||'')+' · '+d.rssi+' dBm':d.sta_configured?T('not connected','未连接')+(d.sta_error==='auth'?' · '+T('wrong password','密码错误'):''):T('not set','未设置'))+'</dd><dt>'+T('Address','地址')+'</dt><dd class="mono">'+(d.wifi_connected?esc((d.mdns_host?d.mdns_host+'.local · ':'')+d.sta_ip):'—')+'</dd><dt>'+T('Setup hotspot','配网热点')+'</dt><dd>'+esc(d.ap_ip||'192.168.4.1')+'</dd>';
   const ws=whiteState();
-  $('dWhite').innerHTML='<dt>'+T('Last taken','上次')+'</dt><dd>'+(ws==='missing'?T('none or expired','无或已过期'):ws==='unknown'?'…':ago(d.white_age_s))+'</dd><dt>ρ</dt><dd class="mono">'+dnum(d.rho,3)+' · '+esc(d.white_ref||'')+'</dd>'+(d.fluo?'<dt>'+T('Red + UV','红光 + UV')+'</dt><dd>'+(d.fluo_dock_white_id&&d.fluo_dock_white_id===d.white_id&&ws!=='missing'?T('taken with this white','已随本次校白测好'):T('not taken (next fluorescence pass asks for the dock)','未测（下次荧光测量会先要求停靠座）'))+'</dd>':'');
+  $('dWhite').innerHTML='<dt>'+T('Last taken','上次')+'</dt><dd>'+(ws==='missing'?T('none or expired','无或已过期'):ws==='unknown'?'…':ago(d.white_age_s))+'</dd>';
   $('dHealth').innerHTML=met(T('LED supply','LED 电源'),d.supply_sense?dnum(d.supply_v,2)+' V':'–')+met(T('5V supply','5V 电源'),d.supply_5v_sense?dnum(d.supply_5v,2)+' V':'–')+((pl=>pl&&pl.v5_min!=null?met(T('5V with LEDs','点灯时 5V'),dnum(pl.v5_min,2)+' V'+(pl.v5_idle!=null?' (−'+dnum(pl.v5_idle-pl.v5_min,2)+')':'')):'')(d.power&&d.power.last))+((pl=>pl&&pl.v10_min!=null?met(T('LED supply with LEDs','点灯时 LED 电源'),dnum(pl.v10_min,2)+' V'):'')(d.power&&d.power.last))+met(T('LED temp','LED 温度'),d.ntc?dnum(d.led_temp_c)+' °C':'–')+met(T('Chip temp','芯片温度'),dnum(d.chip_temp_c,0)+' °C')+met(T('Uptime','运行时间'),fmtUp(d.uptime_ms||0))+met(T('Free memory','剩余内存'),d.free_heap?Math.round(d.free_heap/1024)+' kB':'–')+met(T('Storage free','存储剩余'),d.littlefs_free?Math.round(d.littlefs_free/1024)+' kB':'–');
-  $('dAbout').innerHTML='<dt>'+T('Firmware','固件版本')+'</dt><dd class="mono">'+esc(d.fw||'–')+'</dd><dt>'+T('Sensor','传感器')+'</dt><dd>'+esc(d.sensor||'–')+'</dd><dt>'+T('Colour model','颜色模型')+'</dt><dd class="mono">'+esc(F?F.RECONSTRUCTION_INFO.version:'–')+'</dd><dt>'+T('Language','语言')+'</dt><dd>'+(lang==='zh'?'中文':'English')+'</dd>';
+  $('dAbout').innerHTML='<dt>'+T('Firmware','固件版本')+'</dt><dd class="mono">'+esc(d.fw||'–')+'</dd><dt>'+T('Language','语言')+'</dt><dd>'+(lang==='zh'?'中文':'English')+'</dd>';
 }
 
 /* ---------- Wi-Fi setup ---------- */
@@ -1046,6 +942,6 @@ if(kvLoader){
   clearTimeout(kvSlowTimer);
   kvLoader.classList.add('fade');setTimeout(()=>kvLoader.remove(),200);
 }
-async function statusLoop(){if(!busy&&!inFlight)await pollStatus();const r=route();let wait=(r.view==='measure'&&session)||(r.view==='result'&&$('fGo'))?700:3000;setTimeout(statusLoop,wait);}
+async function statusLoop(){if(!busy&&!inFlight)await pollStatus();const r=route();let wait=r.view==='measure'&&session?700:3000;setTimeout(statusLoop,wait);}
 setTimeout(statusLoop,1000);
 </script></body></html>

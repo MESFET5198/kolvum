@@ -57,7 +57,7 @@ try {
   {
     const record = {
       schema: 1,
-      source: { device: 'Kolvum S1', reconstruction: 'task06-v3-card', session_id: 's-rfid' },
+      source: { device: 'Kolvum S1', reconstruction: 'v1', session_id: 's-rfid' },
       measured_at: '2026-11-23T16:20:00+08:00',
       u1: { channel: 1, card_uid: '04A1B2C3D4E5F607', vendor: 'Snapmaker', type: 'PLA', subtype: 'Matte', rgb_hex: 'D9381E' },
       profile: { rgb_hex: 'D9381E', E: [0.6, 0.1, 0.05], k: [8, 12, 15], band: { E: Array(8).fill(0.2), k: Array(8).fill(10) }, c0_white: 0.81, c0_black: 0.04, layer_height_mm: 0.04, fit_error: { mean_delta_e: 1.1, max_delta_e: 2.3 } },
@@ -84,7 +84,7 @@ try {
   {
     const rec = {
       schema: 1,
-      source: { device: 'Kolvum S1', reconstruction: 'task06-v3-card', session_id: 's-nonrfid' },
+      source: { device: 'Kolvum S1', reconstruction: 'v1', session_id: 's-nonrfid' },
       measured_at: '2026-11-23T16:25:00+08:00',
       u1: { channel: 2, card_uid: null, vendor: 'Sunlu', type: 'PLA', subtype: 'Yellow', rgb_hex: 'F5C518' },
       profile: { rgb_hex: 'F5C518', E: [0.8, 0.7, 0.1], k: [6, 7, 14], band: { E: Array(8).fill(0.4), k: Array(8).fill(8) }, c0_white: 0.81, c0_black: 0.04, layer_height_mm: 0.04, fit_error: { mean_delta_e: 1.0, max_delta_e: 2.0 } },
@@ -172,7 +172,7 @@ try {
     const before = (await req('/api/u1/profile?channel=1&card_uid=04A1B2C3D4E5F607')).json.channel_record;
     const recNew = {
       schema: 1,
-      source: { device: 'Kolvum S1', reconstruction: 'task06-v3-card', session_id: 's-rfid-only' },
+      source: { device: 'Kolvum S1', reconstruction: 'v1', session_id: 's-rfid-only' },
       measured_at: '2026-11-23T17:00:00+08:00',
       u1: { channel: 1, card_uid: '04A1B2C3D4E5F6', vendor: 'Snapmaker', type: 'PLA', subtype: 'Basic', rgb_hex: '3A7BD5' },
       profile: { rgb_hex: '3A7BD5', E: [0.2, 0.4, 0.8], k: [9, 7, 5] },

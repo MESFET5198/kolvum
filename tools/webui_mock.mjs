@@ -5,7 +5,6 @@
 // {"busy":true} simulates active measurement, {"u1Down":true} / {"spoolmanDown":true} simulates network errors,
 // {"moveSpool":{"from":1,"to":0}} swaps/moves a channel, {"mutateChannel":{"channel":2,"vendor":"Bambu","rgb_hex":"00FF00"}} mutates a channel,
 // {"wifiAuthFail":true} simulates wrong Wi-Fi password.
-// Maker: {"maker":600} unlocks maker mode for N s (0 locks), {"patchR":{"G1":[12 values],...}} fixes the spectrum a patch id returns.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -47,9 +46,8 @@ function defaultChannels() {
 
 const state = {
   autoSummarize: false, bootAnim: true,
-  serial: '', apPassword: '', recon: null, makerUntil: 0, patchR: {}, whiteRef: 'none', dockRho: 0.98,
+  serial: '', whiteRef: 'none',
   whiteId: 0,
-  fluoDockId: 0, noDockFluo: false,
   whiteAt: null,
   maxAge: 600,
   clock: 0,
@@ -86,7 +84,6 @@ function spectrum(sub, t, noise) {
   return [f[0], f[1], f[2], f[3], 0.5, 0.1, f[4], f[5], f[6], f[7], 0.5, 0.1];
 }
 const now = () => Date.now() / 1000 + state.clock;
-const makerS = () => Math.max(0, Math.round(state.makerUntil - now()));
 const whiteAge = () => state.whiteAt == null ? -1 : Math.floor(now() - state.whiteAt);
 let gain = 16;
 
@@ -101,7 +98,7 @@ const server = http.createServer(async (req, res) => {
   for await (const c of req) body += c;
   const J = () => JSON.parse(body || '{}');
 
-  if (req.method === 'GET' && !(u.pathname === '/reconstruction.js' && state.recon) && (u.pathname === '/' || u.pathname.endsWith('.js') || u.pathname.endsWith('.json'))) {
+  if (req.method === 'GET' && (u.pathname === '/' || u.pathname.endsWith('.js') || u.pathname.endsWith('.json'))) {
     const f = u.pathname === '/' ? 'index.html' : u.pathname.slice(1);
     let fp = path.join(WEB, f);
     if (!fs.existsSync(fp)) fp = path.join(CORE, f);
@@ -113,17 +110,13 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  if (u.pathname === '/reconstruction.js' && state.recon) {
-    res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' });
-    return res.end('export const RECONSTRUCTION=' + JSON.stringify(state.recon) + ';\n');
-  }
   if (u.pathname === '/api/status') {
     const a = whiteAge();
     return send(res, 200, {
-      fw: '0.9.1', fluo: true, auto_summarize: state.autoSummarize, boot_anim: state.bootAnim, serial: state.serial, maker_s: makerS(), reconstruction: state.recon ? state.recon.version : 'built-in', ap_ssid: 'Kolvum-0000', white_ref: state.whiteRef, dock_rho: state.dockRho,
+      fw: '0.9.1', auto_summarize: state.autoSummarize, boot_anim: state.bootAnim, serial: state.serial, ap_ssid: 'Kolvum-0000', white_ref: state.whiteRef,
       sensor: 'colour sensor', sensor_ok: true,
       white_present: state.whiteId > 0, white_stale: a < 0 || a > state.maxAge,
-      white_id: state.whiteId, fluo_dock_white_id: state.fluoDockId, white_age_s: a > state.maxAge ? -1 : a, white_max_age_s: state.maxAge,
+      white_id: state.whiteId, white_age_s: a > state.maxAge ? -1 : a, white_max_age_s: state.maxAge,
       rho: state.rho, supply_sense: true, supply_v: 9.6, supply_ok: true,
       ntc: true, led_temp_c: 29.5, ntc_ok: true, cooling: false,
       has_button: true, button: { short: 0, long: 0 },
@@ -286,37 +279,14 @@ const server = http.createServer(async (req, res) => {
     return send(res, 200, { ok: true, vendor_id: vendor.id, filament_id: fil.id, spool_id: spool.id });
   }
 
-  if (u.pathname === '/api/maker') {
-    const armed = makerS() > 0;
-    return send(res, 200, { armed, remaining_s: makerS(), serial: state.serial, ap_ssid: 'Kolvum-0000', ap_password_set: !!state.apPassword, ...(armed && state.apPassword ? { ap_password: state.apPassword } : {}), reconstruction: { custom: !!state.recon, version: state.recon ? state.recon.version : '' }, fw: '0.9.1' });
-  }
-  if (u.pathname.startsWith('/api/maker/')) {
-    if (makerS() <= 0) return send(res, 403, { error: 'maker-not-armed' });
-    if (u.pathname === '/api/maker/identity' && req.method === 'POST') {
-      const b = J();
-      if (typeof b.serial === 'string') state.serial = b.serial.slice(0, 31);
-      if (typeof b.ap_password === 'string') { if (b.ap_password && b.ap_password.length < 8) return send(res, 400, { error: 'password must be 8-63 characters' }); state.apPassword = b.ap_password; }
-      return send(res, 200, { ok: true, serial: state.serial, ap_password_set: !!state.apPassword });
-    }
-    if (u.pathname === '/api/maker/reconstruction' && req.method === 'POST') {
-      const b = J();
-      if (!b.version || !Array.isArray(b.Q) || b.Q.length !== 3 || b.Q.some(r => !Array.isArray(r) || r.length !== 8)) return send(res, 400, { error: 'bad reconstruction' });
-      state.recon = b;
-      return send(res, 200, { ok: true, version: b.version });
-    }
-    if (u.pathname === '/api/maker/reconstruction' && req.method === 'DELETE') { state.recon = null; return send(res, 200, { ok: true }); }
-  }
   if (u.pathname === '/api/cal') {
     const b = J();
     const ref = b.ref || 'other';
-    if (ref === 'dock' && b.rho && makerS() <= 0) return send(res, 403, { error: 'maker-not-armed' });
-    const rho = b.rho || (ref === 'dock' ? state.dockRho : state.rho);
-    state.rho = rho; state.whiteRef = ref; if (ref === 'dock') state.dockRho = rho;
+    state.whiteRef = ref;
     state.whiteId++;
     state.whiteAt = now();
     gain = state.whiteId % 2 ? 16 : 32;
-    state.fluoDockId = state.noDockFluo ? 0 : state.whiteId;
-    return send(res, 200, { type: 'cal', ok: true, white_id: state.whiteId, dock_fluo: !state.noDockFluo });
+    return send(res, 200, { type: 'cal', ok: true, white_id: state.whiteId });
   }
   if (u.pathname === '/api/sessions') {
     return send(res, 200, { sessions: Object.values(state.sessions).map(s => ({ id: s.id, name: s.material.name, readings: Object.values(s.substrates).reduce((n, sub) => n + Object.values(sub.patches).reduce((a, r) => a + r.length, 0), 0) })) });
@@ -358,46 +328,14 @@ const server = http.createServer(async (req, res) => {
       const p = patches.find(x => x.id === b.patch);
       let noise = () => (Math.random() - 0.5) * 0.002;
       if (state.glitchNext) { state.glitchNext = false; noise = () => 0.08; }
-      const fixed = state.patchR[b.patch];
-      const R = fixed ? fixed.map(x => x * (1 + noise() * 0.5)) : spectrum(b.substrate, p.thickness_mm, noise);
+      const R = spectrum(b.substrate, p.thickness_mm, noise);
       const W = 1000 * gain / 16;
-      const entry = { source: 'blue', white_id: state.whiteId, dark: Array(12).fill(10), lit: R.map(r => Math.round(10 + r / state.rho * W)), sd: Array(12).fill(2), R, gain, int_ms: 154, white_age_s: a, t_ms: 0 };
-      if (!s.whites[state.whiteId]) s.whites[state.whiteId] = { rho: state.rho, gain, W: { blue: Array(12).fill(W) } };
+      const entry = { source: 'W', white_id: state.whiteId, dark: Array(12).fill(10), lit: R.map(r => Math.round(10 + r / state.rho * W)), sd: Array(12).fill(2), R, gain, int_ms: 154, white_age_s: a, t_ms: 0 };
+      if (!s.whites[state.whiteId]) s.whites[state.whiteId] = { rho: state.rho, gain, W: { W: Array(12).fill(W) } };
       const arr = s.substrates[b.substrate].patches[b.patch];
       arr.push(entry);
       while (arr.length > 4) arr.shift();
       return send(res, 200, { ok: true, substrate: b.substrate, patch: b.patch, count: arr.length, entry });
-    }
-    if (m[2] === 'fluo') {
-      const b = J();
-      if (state.whiteId === 0) return send(res, 503, { ok: false, code: 'NOWHITE', msg: 'calibrate white first' });
-      const wB = [0, 0, 0, 0, 0, 0, 0, 120, 3000, 2400, 0, 0], shapeA = [0, 0, 0, 0, 0, 0, 0, 1.4, 1, 0.45, 0, 0];
-      const ch = (sig, gain) => ({ gain, int_ms: 154, sat: false, sag: false, dark: Array(12).fill(10), lit: sig.map(x => Math.round(10 + x)), signal: sig.map(x => Math.round(x)) });
-      let entry;
-      if (b.patch === 'DOCK' && b.reuse && state.fluoDockId !== state.whiteId) return send(res, 409, { ok: false, code: 'NODOCK', msg: 'no red + UV reading for the current white reference' });
-      if (b.patch === 'DOCK') entry = { white_id: state.whiteId, rho: state.rho, white_ref: state.whiteRef, B: ch(wB.map(x => x * state.rho), 16), A: ch(Array(12).fill(3), 512), t_ms: 0, ...(b.reuse ? { source: 'white_cal', reused: true } : {}) };
-      else {
-        const sub = b.substrate === 'black' ? 'black' : 'white';
-        const arr = s.substrates[sub] && s.substrates[sub].patches[b.patch];
-        if (!arr || !arr.length) return send(res, 400, { ok: false, msg: 'session has no ' + sub + ' patch with this id' });
-        const p = (s.card.patches || s.card[sub].patches).find(x => x.id === b.patch), t = p.thickness_mm ?? 0.5;
-        const R = Array.from({ length: 12 }, (_, c) => arr.reduce((a, e) => a + e.R[c], 0) / arr.length);
-        const rate = sub === 'black' ? 4 : 12;
-        const e = [7, 8, 9].reduce((o, c) => (o[c] = (state.fluoE || 0) * shapeA[c] * (1 - Math.exp(-rate * t)), o), {});
-        const bright = sub === 'white' ? [200, 150, 100, 90, 0, 0, 60, 50, 40, 30, 0, 0].map(x => x * Math.exp(-8 * t)) : Array(12).fill(0);
-        entry = { white_id: state.whiteId, rho: state.rho, white_ref: state.whiteRef, B: ch(wB.map((x, c) => x * Math.max(0, R[c] - (e[c] || 0))), 16), A: ch(shapeA.map((x, c) => 4000 * x * (e[8] || 0) + 3 + bright[c]), 512), t_ms: 0 };
-      }
-      if (!s.whites) s.whites = {};
-      if (!s.whites[state.whiteId]) s.whites[state.whiteId] = { rho: state.rho, gain: 16, W: { blue: Array(12).fill(20000) } };
-      s.fluo = s.fluo || { version: 1 };
-      if (b.patch === 'DOCK') s.fluo.white = entry; else { const k = b.substrate === 'black' ? 'black_patches' : 'patches'; s.fluo[k] = s.fluo[k] || {}; s.fluo[k][b.patch] = entry; }
-      return send(res, 200, { ok: true, patch: b.patch, substrate: b.substrate === 'black' ? 'black' : 'white', entry, whites: s.whites });
-    }
-    if (m[2] === 'fluo_swap') {
-      if (!s.fluo) return send(res, 400, { ok: false, msg: 'session has no fluorescence pass' });
-      const w = s.fluo.patches, b = s.fluo.black_patches; delete s.fluo.patches; delete s.fluo.black_patches;
-      if (b) s.fluo.patches = b; if (w) s.fluo.black_patches = w;
-      return send(res, 200, { ok: true, fluo: s.fluo });
     }
     if (m[2] === 'discard') {
       const b = J();
@@ -412,10 +350,7 @@ const server = http.createServer(async (req, res) => {
   if (u.pathname === '/__ctl') {
     const b = J();
     if (b.loadSession) state.sessions[b.loadSession.id] = b.loadSession;
-    if ('noDockFluo' in b) state.noDockFluo = !!b.noDockFluo;
-    if (b.white) { state.whiteId++; state.whiteAt = now(); state.fluoDockId = state.noDockFluo ? 0 : state.whiteId; }
-    if (typeof b.maker === 'number') state.makerUntil = now() + b.maker;
-    if (b.patchR) Object.assign(state.patchR, b.patchR);
+    if (b.white) { state.whiteId++; state.whiteAt = now(); }
     if (b.moveSpool) {
       const { from, to } = b.moveSpool;
       const src = { ...state.u1Channels[from], channel: to };
@@ -472,7 +407,7 @@ const server = http.createServer(async (req, res) => {
     if (b.inspectSpoolman) {
       return send(res, 200, { ok: true, spoolman: state.spoolman });
     }
-    for (const k of ['fluoE', 'clock', 'glitchNext', 'busy', 'u1Down', 'spoolmanDown', 'u1Printing', 'u1CanWriteColour']) {
+    for (const k of ['clock', 'glitchNext', 'busy', 'u1Down', 'spoolmanDown', 'u1Printing', 'u1CanWriteColour']) {
       if (k in b) state[k] = b[k];
     }
     return send(res, 200, { ok: true, spoolmanCounts: { vendors: state.spoolman.vendors.length, filaments: state.spoolman.filaments.length, spools: state.spoolman.spools.length } });
