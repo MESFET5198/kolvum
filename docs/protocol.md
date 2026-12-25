@@ -66,7 +66,6 @@ A reference client is `lumina-plugin/backend/main.py` (pyserial).
 | DELETE | `/api/session/<id>` | Delete |
 | POST | `/api/session/<id>/measure` | `{"substrate":"white"\|"black","patch":"P1"}` take and store a reading |
 | POST | `/api/session/<id>/discard` | `{"substrate","patch","index"}` drop one reading |
-| POST | `/api/session/<id>/fluo` | `{"substrate","patch"}` fluorescence reading of a patch |
 | POST | `/api/session/<id>/meta` | Update name / brand / type and other metadata |
 
 ### Integrations (see `firmware/integrations/`)
@@ -89,9 +88,8 @@ repeats,
 whites {<white_id>: {ref, rho, gain, int_ms, t_ms, temp_c, W {<source>: [n]}}},
 substrates {white|black: {patches {P1..Pn: [entry...]}}}
 entry = {source, white_id, dark[n], lit[n], sd[n], R[n], gain, int_ms, white_age_s, t_ms}
-fluo (optional) = {version, white {...}, patches {...}, black_patches {...}}
 ```
 - Each reading is an array of raw sensor values in a fixed order set by the firmware.
-- `R` is band reflectance against the white reference stated by `white_id` (times its `rho`).
+- `R` is band reflectance against the white reference stated by `white_id`.
 - `source` is `"W"`; treat any other value in older files as `"W"`.
 - Times are `t_ms` since boot (the probe has no clock); `created_at` is the client's wall-clock time.

@@ -13,7 +13,7 @@
   "patch_mm": 22,
   "pitch_mm": 22,
   "detent": "V notch on both edges at every patch centre",
-  "white_reference": "P1 of the white-substrate strip, measured in the track",
+  "white_reference": "dock",
   "measure_order": [
     "P1",
     "P2",

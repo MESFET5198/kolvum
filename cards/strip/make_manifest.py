@@ -1,4 +1,4 @@
-"""Write the manifests + a viewing-side layout image for the Lumina-Box gradient strip.
+"""Write the manifests + a viewing-side layout image for the Kolvum gradient strip.
 
 Keep the parameters below identical to box_gradient_strip.scad.
     python make_manifest.py   -> manifest_004.json, manifest_008.json, layout.png
@@ -32,7 +32,7 @@ def manifest(layer_h):
         "patch_mm": PATCH,
         "pitch_mm": PATCH,
         "detent": "V notch on both edges at every patch centre",
-        "white_reference": "P1 of the white-substrate strip, measured in the track",
+        "white_reference": "dock",
         "measure_order": [p["id"] for p in patches],
         "patches": patches,
     }

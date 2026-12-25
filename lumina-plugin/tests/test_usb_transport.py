@@ -85,8 +85,8 @@ def test_post_not_retried_on_crc_error(probe):
 
 
 def test_error_status_passes_through(probe):
-    probe["p"] = FakeProbe(status=403, body=b'{"error":"maker-not-armed"}')
-    t = Task(port="COM5", method="POST", path="/api/maker/reconstruction", body="{}")
+    probe["p"] = FakeProbe(status=403, body=b'{"error":"locked"}')
+    t = Task(port="COM5", method="POST", path="/api/settings", body="{}")
     main.probe_usb(t)
     assert t.outputs["response"]["status"] == 403
 
@@ -97,7 +97,7 @@ def test_paths_are_restricted():
     with pytest.raises(main.TaskFailure):
         main._normalize_path("/index.html")
     with pytest.raises(main.TaskFailure):
-        main._normalize_path("/qfit.js")
+        main._normalize_path("/other.js")
     assert main._normalize_path("/reconstruction.json") == "/reconstruction.json"
     assert main._normalize_path("/reconstruction.js") == "/reconstruction.js"
     assert main._normalize_path("/fit.js") == "/fit.js"
@@ -144,12 +144,12 @@ def test_probe_ota_multipart_and_status_passthrough(monkeypatch):
 
     class FakeErr(urllib.error.HTTPError):
         def read(self, n=-1):
-            return b'{"ok":false,"error":"maker-not-armed"}'
+            return b'{"ok":false,"error":"locked"}'
 
     monkeypatch.setattr(main, "_urlopen", lambda req, timeout=0: (_ for _ in ()).throw(FakeErr(req.full_url, 403, "Forbidden", {}, None)))
     t2 = Task(host="http://192.168.1.76", filename="firmware.bin", firmware_b64=base64.b64encode(fw).decode("ascii"))
     main.probe_ota(t2)
-    assert t2.outputs["response"] == {"status": 403, "body": {"ok": False, "error": "maker-not-armed"}}
+    assert t2.outputs["response"] == {"status": 403, "body": {"ok": False, "error": "locked"}}
 
 
 def test_probe_address_must_be_local():

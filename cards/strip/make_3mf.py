@@ -21,5 +21,5 @@ for v, lh in (("04", "0.04"), ("08", "0.08")):
         m.apply_translation([-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, 0])
     out = os.path.join(here, f"box_gradient_strip_{v}.3mf")
     write_parts_3mf(out, [(name, meshes[k], slot) for name, k, slot in parts],
-                    object_name=f"Lumina-Box gradient strip {lh}", object_settings={"layer_height": lh})
+                    object_name=f"Kolvum gradient strip {lh}", object_settings={"layer_height": lh})
     print("wrote", os.path.basename(out))

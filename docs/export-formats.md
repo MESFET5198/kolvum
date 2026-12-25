@@ -31,7 +31,7 @@ The compact result the probe writes to Spoolman and to the printer (Moonraker da
   "swatch_rgb_hex": "D63A22", "swatch_lab": [48.1, 60.2, 50.3]
 }
 ```
-`E`, `k`: linear RGB; `band`: the same per sensor band F1–F8; `fit_error`: ΔE2000 between the model and the
+`E`, `k`: linear RGB; `band`: the same for each of the eight bands; `fit_error`: ΔE2000 between the model and the
 measured patches.
 
 - **Spoolman:** filament `color_hex`, extra fields `optical_profile` (this JSON as a string) and
