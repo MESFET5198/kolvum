@@ -4,8 +4,7 @@ Lumina Studio Creative Workshop module for the Kolvum S1 filament probe: connect
 measure gradient strips and import the measured materials straight into Lumina's material library
 (under `Kolvum/`).
 
-Install it from the Workshop, or download the `.lumina-workshop` package from the
-[releases](https://github.com/MESFET5198/kolvum-probe-workshop/releases).
+To install it, build the `.lumina-workshop` package (see *Build*) and add it in Lumina's Workshop.
 
 ## Requirements
 
