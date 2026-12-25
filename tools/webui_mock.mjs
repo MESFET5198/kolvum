@@ -80,8 +80,7 @@ const E = [0.30, 0.55, 0.20], K = [6, 9, 4], C0W = 0.88, C0B = 0.04;
 function spectrum(sub, t, noise) {
   const c0 = sub === 'white' ? C0W : C0B;
   const rgb = [0, 1, 2].map(c => E[c] + (c0 - E[c]) * Math.exp(-K[c] * t));
-  const f = [rgb[2], rgb[2], rgb[2], rgb[1], rgb[1], rgb[1], rgb[0], rgb[0]].map(v => Math.max(0, v + noise()));
-  return [f[0], f[1], f[2], f[3], 0.5, 0.1, f[4], f[5], f[6], f[7], 0.5, 0.1];
+  return [2, 2, 2, 1, 1, 1, 1, 1, 0, 0, 0, 0].map(c => Math.max(0, rgb[c] + noise()));
 }
 const now = () => Date.now() / 1000 + state.clock;
 const whiteAge = () => state.whiteAt == null ? -1 : Math.floor(now() - state.whiteAt);
