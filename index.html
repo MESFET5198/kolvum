@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kolvum Box S1 · 开放的耗材光学测量平台</title>
+<meta name="description" content="Kolvum Box S1 是一台手持耗材测量探头：测颜色、每层透光度和荧光，把数据交给 Lumina、Spoolman、Snapmaker U1 和 Klipper。">
+<link rel="icon" href="assets/kolvum-icon-small.svg?v=bb4cff4d" type="image/svg+xml">
+<meta property="og:title" content="Kolvum Box S1">
+<meta property="og:description" content="给每一卷耗材建一份光学档案">
+<meta name="theme-color" content="#121417">
+<link rel="stylesheet" href="assets/site.css?v=4cab65bd">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="logo" href="#top" aria-label="Kolvum"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 354.2 78" role="img" aria-label="Kolvum"><clipPath id="kc5"><rect x="23" y="4" width="55.6" height="70"/></clipPath><rect x="10.6" y="4" width="12.6" height="70" fill="currentColor"/><g clip-path="url(#kc5)"><line x1="-0.6" y1="66.5" x2="64.1" y2="-14.1" stroke="#3D5AFE" stroke-width="2.9"/><line x1="3.3" y1="69.6" x2="68" y2="-11" stroke="#00B3A4" stroke-width="2.9"/><line x1="7.2" y1="72.8" x2="71.9" y2="-7.9" stroke="#FFB300" stroke-width="2.9"/><line x1="11.1" y1="75.9" x2="75.8" y2="-4.7" stroke="#FF4D3D" stroke-width="2.9"/><line x1="39.8" y1="28.2" x2="64.5" y2="85.5" stroke="currentColor" stroke-width="12.6"/></g><path d="M96.2 75.4Q88.8 75.4 82.9 72.4Q77 69.4 73.6 63.7Q70.2 58 70.2 50V48.4Q70.2 40.4 73.6 34.7Q77 29 82.9 26Q88.8 23 96.2 23Q103.6 23 109.5 26Q115.4 29 118.8 34.7Q122.2 40.4 122.2 48.4V50Q122.2 58 118.8 63.7Q115.4 69.4 109.5 72.4Q103.6 75.4 96.2 75.4ZM96.2 64.2Q102 64.2 105.8 60.5Q109.6 56.7 109.6 49.7V48.7Q109.6 41.7 105.8 37.9Q102.1 34.2 96.2 34.2Q90.4 34.2 86.6 37.9Q82.8 41.7 82.8 48.7V49.7Q82.8 56.7 86.6 60.5Q90.4 64.2 96.2 64.2Z" fill="currentColor"/><path d="M132.8 74V4H145.4V74Z" fill="currentColor"/><path d="M168.8 74 153 24.4H166.4L177.9 64.8H179.7L191.2 24.4H204.6L188.8 74Z" fill="currentColor"/><path d="M231.1 74.8Q225.3 74.8 221 72.2Q216.6 69.5 214.2 64.8Q211.8 60.1 211.8 54V24.4H224.4V53Q224.4 58.6 227.2 61.4Q229.9 64.2 235 64.2Q240.8 64.2 244 60.4Q247.2 56.5 247.2 49.6V24.4H259.8V74H247.4V67.5H245.6Q244.4 70 241.1 72.4Q237.8 74.8 231.1 74.8Z" fill="currentColor"/><path d="M272.8 74V24.4H285.2V29.8H287Q288.3 27.3 291.3 25.4Q294.3 23.6 299.2 23.6Q304.5 23.6 307.7 25.6Q310.9 27.7 312.6 31H314.4Q316.1 27.8 319.2 25.7Q322.3 23.6 328 23.6Q332.6 23.6 336.4 25.5Q340.1 27.5 342.4 31.4Q344.6 35.4 344.6 41.4V74H332V42.3Q332 38.2 329.9 36.1Q327.8 34.1 324 34.1Q319.7 34.1 317.4 36.8Q315 39.6 315 44.7V74H302.4V42.3Q302.4 38.2 300.3 36.1Q298.2 34.1 294.4 34.1Q290.1 34.1 287.8 36.8Q285.4 39.6 285.4 44.7V74Z" fill="currentColor"/></svg></a>
+<nav><a class="sec" href="#features">功能</a><a class="sec" href="#guide">教程</a><a class="sec" href="#results">实测</a><a class="sec" href="#integrations">生态</a><a class="sec" href="#status">进度</a>
+<a class="sec" href="#firmware">固件</a><a class="sec" href="https://github.com/MESFET5198/kolvum">GitHub</a><a class="lang" href="en/" hreflang="en">English</a></nav>
+</div></header>
+
+<section class="hero" id="top"><div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="wrap hero-grid"><div>
+<div class="logo-big"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 354.2 78" role="img" aria-label="Kolvum"><clipPath id="kc5"><rect x="23" y="4" width="55.6" height="70"/></clipPath><rect x="10.6" y="4" width="12.6" height="70" fill="currentColor"/><g clip-path="url(#kc5)"><line x1="-0.6" y1="66.5" x2="64.1" y2="-14.1" stroke="#3D5AFE" stroke-width="2.9"/><line x1="3.3" y1="69.6" x2="68" y2="-11" stroke="#00B3A4" stroke-width="2.9"/><line x1="7.2" y1="72.8" x2="71.9" y2="-7.9" stroke="#FFB300" stroke-width="2.9"/><line x1="11.1" y1="75.9" x2="75.8" y2="-4.7" stroke="#FF4D3D" stroke-width="2.9"/><line x1="39.8" y1="28.2" x2="64.5" y2="85.5" stroke="currentColor" stroke-width="12.6"/></g><path d="M96.2 75.4Q88.8 75.4 82.9 72.4Q77 69.4 73.6 63.7Q70.2 58 70.2 50V48.4Q70.2 40.4 73.6 34.7Q77 29 82.9 26Q88.8 23 96.2 23Q103.6 23 109.5 26Q115.4 29 118.8 34.7Q122.2 40.4 122.2 48.4V50Q122.2 58 118.8 63.7Q115.4 69.4 109.5 72.4Q103.6 75.4 96.2 75.4ZM96.2 64.2Q102 64.2 105.8 60.5Q109.6 56.7 109.6 49.7V48.7Q109.6 41.7 105.8 37.9Q102.1 34.2 96.2 34.2Q90.4 34.2 86.6 37.9Q82.8 41.7 82.8 48.7V49.7Q82.8 56.7 86.6 60.5Q90.4 64.2 96.2 64.2Z" fill="currentColor"/><path d="M132.8 74V4H145.4V74Z" fill="currentColor"/><path d="M168.8 74 153 24.4H166.4L177.9 64.8H179.7L191.2 24.4H204.6L188.8 74Z" fill="currentColor"/><path d="M231.1 74.8Q225.3 74.8 221 72.2Q216.6 69.5 214.2 64.8Q211.8 60.1 211.8 54V24.4H224.4V53Q224.4 58.6 227.2 61.4Q229.9 64.2 235 64.2Q240.8 64.2 244 60.4Q247.2 56.5 247.2 49.6V24.4H259.8V74H247.4V67.5H245.6Q244.4 70 241.1 72.4Q237.8 74.8 231.1 74.8Z" fill="currentColor"/><path d="M272.8 74V24.4H285.2V29.8H287Q288.3 27.3 291.3 25.4Q294.3 23.6 299.2 23.6Q304.5 23.6 307.7 25.6Q310.9 27.7 312.6 31H314.4Q316.1 27.8 319.2 25.7Q322.3 23.6 328 23.6Q332.6 23.6 336.4 25.5Q340.1 27.5 342.4 31.4Q344.6 35.4 344.6 41.4V74H332V42.3Q332 38.2 329.9 36.1Q327.8 34.1 324 34.1Q319.7 34.1 317.4 36.8Q315 39.6 315 44.7V74H302.4V42.3Q302.4 38.2 300.3 36.1Q298.2 34.1 294.4 34.1Q290.1 34.1 287.8 36.8Q285.4 39.6 285.4 44.7V74Z" fill="currentColor"/></svg></div>
+<div class="tag">Open Filament Optical Measurement Platform</div>
+<h1>给每一卷耗材建一份光学档案</h1>
+<p class="lead">Kolvum Box S1 是一台手持测量探头，用自带的光源测出耗材的颜色、每一层的透光程度和荧光，再把这份数据交给你正在用的工具：Lumina 叠色打印、Spoolman 耗材管理、Snapmaker U1 和 Klipper 打印机。</p>
+<div class="btns"><a class="btn primary" href="https://github.com/MESFET5198/kolvum"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a><span class="btn ghost disabled">首批支持计划 · 即将开放</span></div>
+</div>
+<figure class="hero-photo"><picture><source srcset="assets/photo-hero.webp?v=9e5df4a6" type="image/webp"><img src="assets/photo-hero.jpg?v=3ad60294" alt="Kolvum Box S1 实拍" width="1600" height="900" style="width:100%;height:auto"></picture><figcaption>Kolvum Box S1 实拍：在白参考底座上校白，旁边是测量用的色条轨道</figcaption></figure>
+</div></section>
+
+<section class="s"><div class="wrap">
+<div class="kicker">为什么做它</div>
+<h2>预览是对的，打出来却是另一种颜色</h2>
+<p class="lead">做多色叠色打印，每一卷耗材都要先校准：打一张色卡、拍照，让软件从照片里估算颜色和透光度。照片会被光线、白平衡、距离和反光影响，估算出来的参数一偏，软件预览依然好看，打出来整张图都会偏色。</p>
+<p class="lead" style="font-weight:600;color:var(--ink)">Kolvum Box S1 把这一步从“拍照估计”换成“仪器测量”。</p>
+</div></section>
+
+<section class="s alt" id="features"><div class="wrap">
+<div class="kicker">功能</div>
+<h2>测一次，到处能用</h2>
+<div class="grid3">
+<div class="card"><h3><span class="dot" style="background:var(--blue)"></span>测得出</h3><ul>
+<li><b>颜色</b>：自带光源，外面的光进不来，每次测量条件一样</li>
+<li><b>每层透光度</b>：在黑、白底的渐变色条上测，叠色软件靠它预测颜色</li>
+<li><b>荧光</b>：专门的光源把荧光和反射分开<span class="badge soon">测试中</span></li></ul></div>
+<div class="card"><h3><span class="dot" style="background:var(--teal)"></span>用得上</h3><ul>
+<li>一键导出 Lumina 材料包，或在 Lumina 里用插件直接操作探头</li>
+<li>参数写进 Snapmaker U1 / Klipper（Moonraker），和料盘 RFID 对应</li>
+<li>同步到 Spoolman 耗材库</li>
+<li>数据格式和接口公开，欢迎接入</li></ul></div>
+<div class="card"><h3><span class="dot" style="background:var(--amber)"></span>用起来简单</h3><ul>
+<li>手机或电脑连上探头就能用，不用装软件</li>
+<li>网页一步一步告诉你下一格测哪里</li>
+<li>读数不一致、电源不稳、白校准过期都会提示</li></ul></div>
+</div>
+<figure style="max-width:760px;margin-left:auto;margin-right:auto"><picture><source srcset="assets/photo-on-strip.webp?v=2106d4e9" type="image/webp"><img src="assets/photo-on-strip.jpg?v=f7ee4131" alt="" loading="lazy" width="1500" height="1000" style="border-radius:14px;width:100%;height:auto"></picture><figcaption>实拍：把打印好的渐变色条推过探头底下，一格一格测</figcaption></figure>
+<div class="grid2" style="align-items:start">
+<figure style="margin:0"><div class="shot"><picture><source srcset="assets/ui-measure.webp?v=ceaebe1f" type="image/webp"><img src="assets/ui-measure.jpg?v=3ef266ad" alt="" loading="lazy" width="1440" height="910" style="width:100%;height:auto"></picture></div><figcaption>测量页：按提示一格一格测，完成的格子会变色</figcaption></figure>
+<figure style="margin:0"><div class="shot"><picture><source srcset="assets/ui-result.webp?v=3b1dd76b" type="image/webp"><img src="assets/ui-result.jpg?v=d984552b" alt="" loading="lazy" width="1440" height="500" style="width:100%;height:auto"></picture></div><figcaption>结果页：直接下载 Lumina 材料包</figcaption></figure>
+</div>
+</div></section>
+
+<section class="s" id="guide"><div class="wrap">
+<div class="kicker">使用教程</div>
+<h2>4 步建好一卷耗材的光学档案</h2>
+<p class="muted small">配图为示意，成品外观和界面以实物为准。</p>
+<div class="grid2" style="margin-top:28px">
+<div class="card gcard"><picture><source srcset="assets/guide-1.webp?v=24630b01" type="image/webp"><img src="assets/guide-1.jpg?v=97f8a787" alt="" loading="lazy" width="1280" height="720" style="width:100%;height:auto"></picture><div class="gbody"><h3><span class="num" style="background:var(--blue)">1</span>打印黑白双底梯度条</h3><p>光滑板正面朝下，<b>首层层高 = 物体层高</b>（常规 <code>0.04</code> / 高透 <code>0.08 mm</code>），白底与黑底同盘打印。</p><div class="btns"><a class="btn primary" style="background:var(--ink);color:var(--paper)" href="models/box_gradient_strip_04.3mf" download>下载 0.04 mm (.3mf)</a><a class="btn ghost" style="color:var(--ink);border-color:var(--line)" href="models/box_gradient_strip_08.3mf" download>下载 0.08 mm (.3mf)</a></div></div></div>
+<div class="card gcard"><picture><source srcset="assets/guide-2.webp?v=e1eb3488" type="image/webp"><img src="assets/guide-2.jpg?v=72bfc828" alt="" loading="lazy" width="1280" height="720" style="width:100%;height:auto"></picture><div class="gbody"><h3><span class="num" style="background:var(--teal)">2</span>连探头，校准白参考</h3><p>连 Wi-Fi <code>Kolvum-XXXX</code>（密码 <code>testtest</code>）打开 <code>192.168.4.1</code>，探头放停靠座或白条 P1 点击校白。</p></div></div>
+<div class="card gcard"><picture><source srcset="assets/guide-3.webp?v=b3133725" type="image/webp"><img src="assets/guide-3.jpg?v=d0097b8d" alt="" loading="lazy" width="1280" height="720" style="width:100%;height:auto"></picture><div class="gbody"><h3><span class="num" style="background:var(--amber);color:var(--ink)">3</span>推滑轨，往返测两遍</h3><p>白底条沿卡位 <code>P1 → P9</code> 再反向 <code>P9 → P1</code> 复测，换黑底条重复；荧光耗材按网页提示再补测一遍。</p></div></div>
+<div class="card gcard"><picture><source srcset="assets/guide-4.webp?v=ff094b81" type="image/webp"><img src="assets/guide-4.jpg?v=e279dc38" alt="" loading="lazy" width="1280" height="720" style="width:100%;height:auto"></picture><div class="gbody"><h3><span class="num" style="background:var(--red)">4</span>自动拟合，一键导出</h3><p>自动算出本色 <code>E</code> 和透光 <code>k</code>，下载 Lumina 材料包，或写入 U1 / Klipper / Spoolman。</p></div></div>
+</div>
+</div></section>
+
+<section class="s alt" id="results"><div class="wrap">
+<div class="kicker">实测数据</div>
+<h2>下面的色块都是真实测出来的颜色</h2>
+<p class="muted small">网页上的颜色受屏幕影响，看相对差别即可。ΔE00 小于 1 时肉眼基本看不出差别。</p>
+
+<h3 style="margin-top:48px">1. 同一张图、同一套耗材：拍照参数 vs 探头参数</h3>
+<p>用同一套四色耗材（黄、红、蓝、白，都不带荧光），分别用拍照校准和 Kolvum Box S1 测出的参数打印同一张图，两块板放在同一盘里打。实物照片旁边放了标准色卡，校色后再取色。</p>
+<div class="scroll"><table class="sw"><tr><th class="l"></th><th>原图</th><th>探头参数打印</th><th>拍照参数打印</th></tr><tr><td class="l">天空</td><td class="c lt " style="background:#4EACE0" title="#4EACE0"><span>#4EACE0</span></td><td class="c lt " style="background:#81A7CB" title="#81A7CB"><span>#81A7CB</span></td><td class="c lt " style="background:#8DACC0" title="#8DACC0"><span>#8DACC0</span></td></tr><tr><td class="l">海浪</td><td class="c lt " style="background:#68BDD8" title="#68BDD8"><span>#68BDD8</span></td><td class="c lt " style="background:#97B1C5" title="#97B1C5"><span>#97B1C5</span></td><td class="c lt " style="background:#A6B7B9" title="#A6B7B9"><span>#A6B7B9</span></td></tr><tr><td class="l">浅色裙摆</td><td class="c lt " style="background:#FEC3B1" title="#FEC3B1"><span>#FEC3B1</span></td><td class="c lt " style="background:#F7C3B9" title="#F7C3B9"><span>#F7C3B9</span></td><td class="c lt " style="background:#E1AE98" title="#E1AE98"><span>#E1AE98</span></td></tr></table></div>
+<p class="small muted" style="margin-top:8px">四色耗材里没有青色和黑色，天空、海浪两块板都到不了原图；这里看的是偏向：拍照参数往红、往暖偏，海浪发绿。</p>
+
+<h3 style="margin-top:48px">2. 探头参数能提前算出打出来的颜色</h3>
+<p>把切片文件里每个点实际叠了哪几层读出来，用探头参数算出应该打成什么颜色，再和实物比。两块板都算得准，连拍照版会偏红偏暖，探头参数也能提前算出来。说明偏色来自拍照得到的数据，而探头的数据描述的是耗材本来的样子。</p>
+<div class="stats"><div><div class="big">3.4<small>ΔE00</small></div><div class="muted small">探头版：预测 vs 实物</div></div><div><div class="big">3.4<small>ΔE00</small></div><div class="muted small">拍照版：预测 vs 实物</div></div></div>
+<div class="scroll"><table class="sw"><tr><th class="l"></th><th>探头版：算的</th><th>探头版：打的</th><th>拍照版：算的</th><th>拍照版：打的</th></tr><tr><td class="l">天空</td><td class="c dk " style="background:#7A9BB5" title="#7A9BB5"><span>#7A9BB5</span></td><td class="c lt " style="background:#789EBC" title="#789EBC"><span>#789EBC</span></td><td class="c lt " style="background:#8CA8B1" title="#8CA8B1"><span>#8CA8B1</span></td><td class="c lt " style="background:#83A2B0" title="#83A2B0"><span>#83A2B0</span></td></tr><tr><td class="l">草帽</td><td class="c lt " style="background:#DED0B7" title="#DED0B7"><span>#DED0B7</span></td><td class="c lt " style="background:#D7C6B8" title="#D7C6B8"><span>#D7C6B8</span></td><td class="c lt " style="background:#DECEA9" title="#DECEA9"><span>#DECEA9</span></td><td class="c lt " style="background:#D7C6A7" title="#D7C6A7"><span>#D7C6A7</span></td></tr><tr><td class="l">蝴蝶结</td><td class="c dk " style="background:#DC6E61" title="#DC6E61"><span>#DC6E61</span></td><td class="c dk " style="background:#F25951" title="#F25951"><span>#F25951</span></td><td class="c dk " style="background:#DC6754" title="#DC6754"><span>#DC6754</span></td><td class="c dk " style="background:#E35E53" title="#E35E53"><span>#E35E53</span></td></tr><tr><td class="l">皮肤</td><td class="c lt " style="background:#DDD1C6" title="#DDD1C6"><span>#DDD1C6</span></td><td class="c lt " style="background:#E4CFC1" title="#E4CFC1"><span>#E4CFC1</span></td><td class="c lt " style="background:#DED1BE" title="#DED1BE"><span>#DED1BE</span></td><td class="c lt " style="background:#D6C7BB" title="#D6C7BB"><span>#D6C7BB</span></td></tr><tr><td class="l">上衣</td><td class="c lt " style="background:#C8B5B7" title="#C8B5B7"><span>#C8B5B7</span></td><td class="c lt " style="background:#D8BCB8" title="#D8BCB8"><span>#D8BCB8</span></td><td class="c lt " style="background:#C8B4B5" title="#C8B4B5"><span>#C8B4B5</span></td><td class="c lt " style="background:#CEB1B0" title="#CEB1B0"><span>#CEB1B0</span></td></tr><tr><td class="l">裙子（粉）</td><td class="c lt " style="background:#DF9191" title="#DF9191"><span>#DF9191</span></td><td class="c lt " style="background:#E47E83" title="#E47E83"><span>#E47E83</span></td><td class="c lt " style="background:#DC8F8D" title="#DC8F8D"><span>#DC8F8D</span></td><td class="c dk " style="background:#D47D83" title="#D47D83"><span>#D47D83</span></td></tr><tr><td class="l">裙子（浅）</td><td class="c lt " style="background:#E4B7AA" title="#E4B7AA"><span>#E4B7AA</span></td><td class="c lt " style="background:#E6B9AB" title="#E6B9AB"><span>#E6B9AB</span></td><td class="c lt " style="background:#E0B096" title="#E0B096"><span>#E0B096</span></td><td class="c lt " style="background:#D1A38C" title="#D1A38C"><span>#D1A38C</span></td></tr><tr><td class="l">远处的海</td><td class="c lt " style="background:#ACBECC" title="#ACBECC"><span>#ACBECC</span></td><td class="c lt " style="background:#B1BFCA" title="#B1BFCA"><span>#B1BFCA</span></td><td class="c lt " style="background:#AEC0C9" title="#AEC0C9"><span>#AEC0C9</span></td><td class="c lt " style="background:#A8B6BF" title="#A8B6BF"><span>#A8B6BF</span></td></tr><tr><td class="l">海浪</td><td class="c lt " style="background:#95AFBA" title="#95AFBA"><span>#95AFBA</span></td><td class="c lt " style="background:#8DA7B6" title="#8DA7B6"><span>#8DA7B6</span></td><td class="c lt " style="background:#9EB6B7" title="#9EB6B7"><span>#9EB6B7</span></td><td class="c lt " style="background:#9AACAB" title="#9AACAB"><span>#9AACAB</span></td></tr></table></div>
+<div class="note">如实说明：四色耗材没有黑色，最深的颜色两块板都到不了；红色薄层打出来比计算的略艳，浅色区域会偏粉，这部分还在优化。好处是参数准确时，软件在打印之前就能告诉你这套耗材做不出哪些颜色。</div>
+<!-- 打印实物照片：原图是第三方插画，取得作者授权后再放（assets/straw-hat-five-panel.jpg）。 -->
+
+<h3 style="margin-top:48px">3. 稳定性：隔 10 小时、隔两天重新测</h3>
+<p>同一张打印卡，每次都重新校白、重新放置探头。三次测出来的颜色全部在 ΔE00 0.7 以内；同一色块拿起来重新放好连测几次，在 0.3 以内。读数不受环境光影响。</p>
+<div class="scroll"><table class="sw"><tr><th class="l"></th><th>第一次</th><th>10 小时后</th><th>两天后</th><th class="l">ΔE00</th></tr><tr><td class="l">色块 1</td><td class="c lt " style="background:#E7E6E2" title="#E7E6E2"><span>#E7E6E2</span></td><td class="c lt " style="background:#E8E7E3" title="#E8E7E3"><span>#E8E7E3</span></td><td class="c lt " style="background:#E8E8E5" title="#E8E8E5"><span>#E8E8E5</span></td><td class="n">0.2 / 0.6</td></tr><tr><td class="l">色块 2</td><td class="c dk " style="background:#F24FA0" title="#F24FA0"><span>#F24FA0</span></td><td class="c dk " style="background:#F250A0" title="#F250A0"><span>#F250A0</span></td><td class="c dk " style="background:#F451A2" title="#F451A2"><span>#F451A2</span></td><td class="n">0.2 / 0.5</td></tr><tr><td class="l">色块 3</td><td class="c dk " style="background:#0084D0" title="#0084D0"><span>#0084D0</span></td><td class="c dk " style="background:#0083CF" title="#0083CF"><span>#0083CF</span></td><td class="c dk " style="background:#0083D0" title="#0083D0"><span>#0083D0</span></td><td class="n">0.4 / 0.4</td></tr><tr><td class="l">色块 4</td><td class="c dk " style="background:#7350A8" title="#7350A8"><span>#7350A8</span></td><td class="c dk " style="background:#7250A8" title="#7250A8"><span>#7250A8</span></td><td class="c dk " style="background:#7450A8" title="#7450A8"><span>#7450A8</span></td><td class="n">0.2 / 0.3</td></tr><tr><td class="l">色块 5</td><td class="c dk " style="background:#6548A2" title="#6548A2"><span>#6548A2</span></td><td class="c dk " style="background:#6648A2" title="#6648A2"><span>#6648A2</span></td><td class="c dk " style="background:#6548A3" title="#6548A3"><span>#6548A3</span></td><td class="n">0.2 / 0.1</td></tr><tr><td class="l">色块 6</td><td class="c dk " style="background:#A14888" title="#A14888"><span>#A14888</span></td><td class="c dk " style="background:#A04788" title="#A04788"><span>#A04788</span></td><td class="c dk " style="background:#A14889" title="#A14889"><span>#A14889</span></td><td class="n">0.1 / 0.1</td></tr><tr><td class="l">色块 7</td><td class="c dk " style="background:#89418C" title="#89418C"><span>#89418C</span></td><td class="c dk " style="background:#8C428C" title="#8C428C"><span>#8C428C</span></td><td class="c dk " style="background:#8C408C" title="#8C408C"><span>#8C408C</span></td><td class="n">0.7 / 0.7</td></tr><tr><td class="l">色块 8</td><td class="c dk " style="background:#80458A" title="#80458A"><span>#80458A</span></td><td class="c dk " style="background:#7E4489" title="#7E4489"><span>#7E4489</span></td><td class="c dk " style="background:#7F448A" title="#7F448A"><span>#7F448A</span></td><td class="n">0.7 / 0.6</td></tr><tr><td class="l">色块 9</td><td class="c dk " style="background:#DE4089" title="#DE4089"><span>#DE4089</span></td><td class="c dk " style="background:#DD3F88" title="#DD3F88"><span>#DD3F88</span></td><td class="c dk " style="background:#DE3F89" title="#DE3F89"><span>#DE3F89</span></td><td class="n">0.2 / 0.1</td></tr></table></div>
+
+<h3 style="margin-top:48px">4. 荧光耗材 <span class="badge soon">测试中，近期完成</span></h3>
+<p>很多耗材会把吸收的一部分光变成别的颜色再发出来，看起来更亮更艳。叠色软件默认耗材只反射不发光，碰到荧光耗材参数就会算错。黄色 PETG 是重灾区：每组左边是白光下读到的颜色，右边是扣除荧光后、耗材真正反射的颜色（估算）。</p>
+<div class="scroll"><table class="sw pair"><tr><th class="l"></th><th colspan="2">白底上 2 层</th><th colspan="2">白底上 2 mm</th><th colspan="2">黑底上 4 层</th></tr><tr><td class="l">魔创 黄色 PETG</td><td colspan="2" class="pr"><div class="c lt" style="background:#FCFF7A" title="#FCFF7A"><span>#FCFF7A</span></div><div class="c lt" style="background:#DCCE92" title="#DCCE92"><span>#DCCE92</span></div></td><td colspan="2" class="pr"><div class="c lt" style="background:#FFF065" title="#FFF065"><span>#FFF065</span></div><div class="c lt" style="background:#E1B18A" title="#E1B18A"><span>#E1B18A</span></div></td><td colspan="2" class="pr"><div class="c lt" style="background:#AEC56F" title="#AEC56F"><span>#AEC56F</span></div><div class="c lt" style="background:#989F7D" title="#989F7D"><span>#989F7D</span></div></td></tr><tr><td></td><td colspan="2" class="n" style="text-align:center"><span style="color:#C0392B;font-weight:700">荧光最多占 45%</span></td><td colspan="2" class="n" style="text-align:center"><span style="color:#C0392B;font-weight:700">荧光最多占 59%</span></td><td colspan="2" class="n" style="text-align:center"><span style="color:#C0392B;font-weight:700">荧光最多占 43%</span></td></tr><tr><td class="l">Aliz 黄色 PETG</td><td colspan="2" class="pr"><div class="c lt" style="background:#FFFF38" title="#FFFF38"><span>#FFFF38</span></div><div class="c lt" style="background:#EFDA70" title="#EFDA70"><span>#EFDA70</span></div></td><td colspan="2" class="pr"><div class="c lt" style="background:#FFF72E" title="#FFF72E"><span>#FFF72E</span></div><div class="c lt" style="background:#D1AE6E" title="#D1AE6E"><span>#D1AE6E</span></div></td><td colspan="2" class="pr"><div class="c lt" style="background:#9CC548" title="#9CC548"><span>#9CC548</span></div><div class="c dk" style="background:#8B9660" title="#8B9660"><span>#8B9660</span></div></td></tr><tr><td></td><td colspan="2" class="n" style="text-align:center"><span style="color:#C0392B;font-weight:700">荧光最多占 47%</span></td><td colspan="2" class="n" style="text-align:center"><span style="color:#C0392B;font-weight:700">荧光最多占 63%</span></td><td colspan="2" class="n" style="text-align:center"><span style="color:#C0392B;font-weight:700">荧光最多占 48%</span></td></tr><tr><td class="l">塞纳 黄色 PLA（对照）</td><td colspan="2" class="pr"><div class="c lt" style="background:#E7E964" title="#E7E964"><span>#E7E964</span></div><div class="c lt" style="background:#E8EA64" title="#E8EA64"><span>#E8EA64</span></div></td><td colspan="2" class="pr"><div class="c lt" style="background:#F0DB4F" title="#F0DB4F"><span>#F0DB4F</span></div><div class="c lt" style="background:#F1DC4E" title="#F1DC4E"><span>#F1DC4E</span></div></td><td colspan="2" class="pr"><div class="c dk" style="background:#90A051" title="#90A051"><span>#90A051</span></div><div class="c dk" style="background:#90A051" title="#90A051"><span>#90A051</span></div></td></tr><tr><td></td><td colspan="2" class="n" style="text-align:center"><b>几乎没有荧光</b></td><td colspan="2" class="n" style="text-align:center"><b>几乎没有荧光</b></td><td colspan="2" class="n" style="text-align:center"><b>几乎没有荧光</b></td></tr></table></div>
+<p class="small muted" style="margin-top:8px">“荧光最多占”= 在荧光最强的波段，读数里有多少是耗材自己发出的光。Aliz 黄色 PETG 两层在白底上，读数比理想白色还亮 30%：反射不可能超过 100%，多出来的只能是荧光。</p>
+<p style="margin-top:28px">品红是第二个例子。三绿品红 PLA 的荧光不算强，但薄薄几层印在白底上时影响依然明显。分开荧光后，三块的平均色差从 2.79 降到 1.27。</p>
+<div class="scroll"><table class="sw"><tr><th class="l"></th><th>实测</th><th>不分开荧光的预测</th><th></th><th>分开荧光后的预测</th><th></th></tr><tr><td class="l">品红 1</td><td class="c dk " style="background:#F85EAB" title="#F85EAB"><span>#F85EAB</span></td><td class="c dk " style="background:#E563B2" title="#E563B2"><span>#E563B2</span></td><td class="n">ΔE 4.1</td><td class="c dk " style="background:#F063B2" title="#F063B2"><span>#F063B2</span></td><td class="n"><b>ΔE 2.3</b></td></tr><tr><td class="l">品红 2</td><td class="c dk " style="background:#EE4697" title="#EE4697"><span>#EE4697</span></td><td class="c dk " style="background:#E14698" title="#E14698"><span>#E14698</span></td><td class="n">ΔE 2.8</td><td class="c dk " style="background:#EE4798" title="#EE4798"><span>#EE4798</span></td><td class="n"><b>ΔE 0.2</b></td></tr><tr><td class="l">品红 3</td><td class="c dk " style="background:#E7418D" title="#E7418D"><span>#E7418D</span></td><td class="c dk " style="background:#DF438C" title="#DF438C"><span>#DF438C</span></td><td class="n">ΔE 1.4</td><td class="c dk " style="background:#EA448C" title="#EA448C"><span>#EA448C</span></td><td class="n"><b>ΔE 1.3</b></td></tr></table></div>
+</div></section>
+
+<section class="s" id="integrations"><div class="wrap">
+<div class="kicker">生态</div>
+<h2>不只配合一个软件</h2>
+<p class="lead">Kolvum Box S1 最早是为叠色打印做的，现在的目标是一个开放的耗材测量平台：同一份测量数据，交给不同的软件和打印机。</p>
+<div class="grid3">
+<div class="card int"><span class="name">Lumina</span><span>导出材料包；插件里直接测量、导入</span><span><span class="badge">可用</span></span></div>
+<div class="card int"><span class="name">Snapmaker U1</span><span>参数写入打印机，和料盘 RFID 对应</span><span><span class="badge">可用</span></span></div>
+<div class="card int"><span class="name">Klipper / Moonraker</span><span>同一套接口，适用于其他 Moonraker 打印机</span><span><span class="badge">可用</span></span></div>
+<div class="card int"><span class="name">Spoolman</span><span>测量结果同步到耗材库</span><span><span class="badge">可用</span></span></div>
+<div class="card int"><span class="name">开放接口</span><span>数据格式和协议公开，其他工具可以直接读取</span><span><a href="https://github.com/MESFET5198/kolvum">GitHub →</a></span></div>
+<div class="card int"><span class="name">更多</span><span>TD、反射光谱等更多测量和工具接入</span><span><span class="badge soon">计划中</span></span></div>
+</div>
+</div></section>
+
+<section class="s alt" id="status"><div class="wrap">
+<div class="kicker">进度</div>
+<h2>现在做到哪了</h2>
+<div><ul class="tl">
+<li class="done"><b>完整样机</b><span class="muted">第七版电路板，测量、拟合、导出流程完整</span></li>
+<li class="done"><b>实际打印验证</b><span class="muted">拍照参数 vs 探头参数的对比打印已完成</span></li>
+<li class="done"><b>软件接入</b><span class="muted">Lumina 插件、Snapmaker U1、Spoolman</span></li>
+<li class="now"><b>荧光测量</b><span class="muted">最后的测试，近期完成</span></li>
+<li><b>首批支持计划</b><span class="muted">首批只发中国大陆，即将开放</span></li>
+<li><b>之后</b><span class="muted">更多软件和打印机接入、海外版本</span></li>
+</ul></div>
+</div></section>
+
+<section class="s" id="firmware"><div class="wrap">
+<div class="kicker">固件</div>
+<h2>固件更新</h2>
+<p class="lead">推荐在探头网页里升级：<b>设备 → 关于 → 无线固件升级 → 检查更新</b>。网页会从这里取最新版本，只提供和你的主板匹配的固件；固件带签名，探头校验通过才会安装。</p>
+<div class="card" style="margin-top:24px"><p class="muted">还没有发布固件，发布后会出现在这里。</p></div>
+</div></section>
+
+<footer><div class="wrap">
+<a class="logo" href="#top" aria-label="Kolvum"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 354.2 78" role="img" aria-label="Kolvum"><clipPath id="kc5"><rect x="23" y="4" width="55.6" height="70"/></clipPath><rect x="10.6" y="4" width="12.6" height="70" fill="currentColor"/><g clip-path="url(#kc5)"><line x1="-0.6" y1="66.5" x2="64.1" y2="-14.1" stroke="#3D5AFE" stroke-width="2.9"/><line x1="3.3" y1="69.6" x2="68" y2="-11" stroke="#00B3A4" stroke-width="2.9"/><line x1="7.2" y1="72.8" x2="71.9" y2="-7.9" stroke="#FFB300" stroke-width="2.9"/><line x1="11.1" y1="75.9" x2="75.8" y2="-4.7" stroke="#FF4D3D" stroke-width="2.9"/><line x1="39.8" y1="28.2" x2="64.5" y2="85.5" stroke="currentColor" stroke-width="12.6"/></g><path d="M96.2 75.4Q88.8 75.4 82.9 72.4Q77 69.4 73.6 63.7Q70.2 58 70.2 50V48.4Q70.2 40.4 73.6 34.7Q77 29 82.9 26Q88.8 23 96.2 23Q103.6 23 109.5 26Q115.4 29 118.8 34.7Q122.2 40.4 122.2 48.4V50Q122.2 58 118.8 63.7Q115.4 69.4 109.5 72.4Q103.6 75.4 96.2 75.4ZM96.2 64.2Q102 64.2 105.8 60.5Q109.6 56.7 109.6 49.7V48.7Q109.6 41.7 105.8 37.9Q102.1 34.2 96.2 34.2Q90.4 34.2 86.6 37.9Q82.8 41.7 82.8 48.7V49.7Q82.8 56.7 86.6 60.5Q90.4 64.2 96.2 64.2Z" fill="currentColor"/><path d="M132.8 74V4H145.4V74Z" fill="currentColor"/><path d="M168.8 74 153 24.4H166.4L177.9 64.8H179.7L191.2 24.4H204.6L188.8 74Z" fill="currentColor"/><path d="M231.1 74.8Q225.3 74.8 221 72.2Q216.6 69.5 214.2 64.8Q211.8 60.1 211.8 54V24.4H224.4V53Q224.4 58.6 227.2 61.4Q229.9 64.2 235 64.2Q240.8 64.2 244 60.4Q247.2 56.5 247.2 49.6V24.4H259.8V74H247.4V67.5H245.6Q244.4 70 241.1 72.4Q237.8 74.8 231.1 74.8Z" fill="currentColor"/><path d="M272.8 74V24.4H285.2V29.8H287Q288.3 27.3 291.3 25.4Q294.3 23.6 299.2 23.6Q304.5 23.6 307.7 25.6Q310.9 27.7 312.6 31H314.4Q316.1 27.8 319.2 25.7Q322.3 23.6 328 23.6Q332.6 23.6 336.4 25.5Q340.1 27.5 342.4 31.4Q344.6 35.4 344.6 41.4V74H332V42.3Q332 38.2 329.9 36.1Q327.8 34.1 324 34.1Q319.7 34.1 317.4 36.8Q315 39.6 315 44.7V74H302.4V42.3Q302.4 38.2 300.3 36.1Q298.2 34.1 294.4 34.1Q290.1 34.1 287.8 36.8Q285.4 39.6 285.4 44.7V74Z" fill="currentColor"/></svg></a>
+<span>Open Filament Optical Measurement Platform</span>
+<div class="links"><a href="https://github.com/MESFET5198/kolvum">GitHub</a><a href="en/">English</a></div>
+<div style="flex-basis:100%;font-size:13px">© 2026 Kolvum. Kolvum 名称和标志不在开源许可范围内。</div>
+</div></footer>
+</body>
+</html>
