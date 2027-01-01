@@ -1,8 +1,15 @@
 {
   "schema": 1,
-  "version": "0.0.0",
-  "date": "",
-  "notes_zh": "",
-  "notes_en": "",
-  "builds": {}
+  "version": "1.0.3",
+  "date": "2027-01-01",
+  "notes_zh": "新增本色卡测量，新耗材默认 0.08 mm 层高，屏幕会显示热点密码。",
+  "notes_en": "Adds solid-swatch cards, starts new filaments at 0.08 mm layer height and shows the hotspot password on the screen.",
+  "builds": {
+    "esp32-s3-v7": {
+      "url": "esp32-s3-v7/kolvum-esp32-s3-v7-1.0.3.bin",
+      "size": 1779888,
+      "sha256": "c7ac24b61721e886954b806584da79ec3091e2685a5f8f27252938b7c361cd16",
+      "sig": "5b699b45ee63d4218e4687333417d5c6215789ad061d0691a836988f542005e0c7bcc369f56e1740b68ec0689add482ab857c9b1f4d5219674565bfcebe0fa64"
+    }
+  }
 }
